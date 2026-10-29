@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>木曜日の約束ゴルフ — 木曜の野望</title>
+<link rel="icon" href="data:image/svg+xml,<svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2011%2011%22%20shape-rendering=%22crispEdges%22><path%20fill=%22%23DA7756%22%20d=%22M2%201h1v1h-1zM8%201h1v1h-1zM3%202h1v1h-1zM7%202h1v1h-1zM2%203h7v1h-7zM1%204h2v1h-2zM4%204h3v1h-3zM8%204h2v1h-2zM0%205h11v1h-11zM0%206h1v1h-1zM2%206h7v1h-7zM10%206h1v1h-1zM0%207h1v1h-1zM2%207h1v1h-1zM8%207h1v1h-1zM10%207h1v1h-1zM3%208h2v1h-2zM6%208h2v1h-2z%22/><path%20fill=%22%231A1A22%22%20d=%22M3%204h1v1h-1zM7%204h1v1h-1z%22/></svg>">
+<style>
+/* スクロール・タップ拡大は 絶対に させない（ゲーム画面は 全面 touch-action:none） */
+*{box-sizing:border-box;margin:0;padding:0;touch-action:none;}
+html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;
+  background:#0d0621;color:#efe6ff;
+  font-family:'MS Gothic','Osaka-Mono','Hiragino Kaku Gothic ProN',monospace;
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;}
+body{display:flex;justify-content:center;}
+#wrap{width:100%;max-width:520px;height:100%;height:100dvh;padding:6px 6px 10px;overflow:hidden;
+  display:flex;flex-direction:column;
+  background:linear-gradient(#0d0621 0%,#1d0f3f 60%,#3a1a5e 100%);}
+#g{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;flex:none;
+  border:2px solid #b967ff;border-radius:8px;box-shadow:0 0 10px rgba(185,103,255,.5);background:#000;}
+#msg{min-height:40px;margin:6px 0 2px;font-size:12.5px;line-height:1.5;color:#d8c8ff;text-align:center;flex:none;}
+/* ── ファミコン式コントローラー（左＝十字キー／右＝Ａ・Ｂ） ── */
+#ctrl{flex:1;display:flex;align-items:center;justify-content:space-between;padding:0 4px 4px;min-height:0;}
+#dpad{position:relative;width:min(46vw,200px);height:min(46vw,200px);flex:none;}
+#dpad .arm{position:absolute;background:#1a0b2e;border:2px solid #01cdfe;color:#fffb96;
+  display:flex;align-items:center;justify-content:center;font-size:20px;flex-direction:column;
+  box-shadow:0 0 8px rgba(1,205,254,.45);}
+#dpad .arm small{font-size:8px;color:#9a8ac0;}
+#dpad .u{left:33.3%;top:0;width:33.4%;height:36%;border-radius:10px 10px 0 0;border-bottom:none;}
+#dpad .d{left:33.3%;bottom:0;width:33.4%;height:36%;border-radius:0 0 10px 10px;border-top:none;}
+#dpad .l{left:0;top:33.3%;width:36%;height:33.4%;border-radius:10px 0 0 10px;border-right:none;}
+#dpad .r{right:0;top:33.3%;width:36%;height:33.4%;border-radius:0 10px 10px 0;border-left:none;}
+#dpad .c{left:33.3%;top:33.3%;width:33.4%;height:33.4%;background:#1a0b2e;position:absolute;}
+#dpad .c:after{content:'';position:absolute;left:30%;top:30%;width:40%;height:40%;border-radius:50%;background:#2a1a4a;}
+#dpad .arm.on{background:#3a1a5e;color:#ffffff;}
+#ab{position:relative;width:min(44vw,190px);height:min(40vw,170px);flex:none;}
+.btn{position:absolute;width:44%;aspect-ratio:1;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  font-size:24px;font-weight:bold;color:#fff;border:3px solid #ff71ce;background:#3a0a2a;
+  box-shadow:0 0 12px rgba(255,113,206,.55),inset 0 -4px 0 rgba(0,0,0,.35);}
+.btn small{font-size:10px;font-weight:normal;color:#ffc8ec;margin-top:1px;}
+.btn.a{right:2%;top:4%;}
+.btn.b{left:2%;bottom:4%;border-color:#01cdfe;background:#0a2a3a;box-shadow:0 0 12px rgba(1,205,254,.55),inset 0 -4px 0 rgba(0,0,0,.35);}
+.btn.b small{color:#c8f0ff;}
+.btn.on{transform:translateY(2px);filter:brightness(1.4);}
+#veil{position:fixed;inset:0;background:rgba(13,6,33,.95);z-index:9;display:flex;
+  align-items:center;justify-content:center;padding:14px;}
+#veil.hide{display:none;}
+#vin,#vin *{touch-action:pan-y;}
+#vin{max-width:420px;width:100%;max-height:96vh;overflow-y:auto;border:2px solid #b967ff;
+  border-radius:8px;padding:14px;font-size:13px;line-height:1.75;background:#12081f;
+  box-shadow:0 0 14px rgba(185,103,255,.55);}
+#vin h2{font-size:19px;text-align:center;letter-spacing:2px;margin-bottom:8px;color:#ff71ce;
+  text-shadow:0 0 6px rgba(255,113,206,.9),0 0 16px rgba(1,205,254,.6);}
+#vin p{margin-bottom:8px;}
+#vin .rank{font-size:23px;color:#fffb96;text-align:center;letter-spacing:4px;margin:8px 0;
+  text-shadow:0 0 8px rgba(255,251,150,.8);}
+#vin table{width:100%;font-size:12px;border-collapse:collapse;margin:6px 0 10px;}
+#vin td,#vin th{border-bottom:1px solid #3a2a5e;padding:3px 4px;vertical-align:top;}
+#vin th{color:#01cdfe;font-weight:normal;text-align:left;}
+#vin td.n{text-align:right;color:#fffb96;white-space:nowrap;}
+#vin .ok{color:#05ffa1;} #vin .ng{color:#ff9a4a;}
+#vin .sp{color:#b967ff;}
+#vin .say{font-size:12px;color:#d8c8ff;}
+.big{width:100%;padding:10px;background:#1a0b2e;border:2px solid #01cdfe;border-radius:8px;
+  color:#fffb96;font-size:15px;letter-spacing:3px;cursor:pointer;font-family:inherit;margin-top:8px;
+  box-shadow:0 0 10px rgba(1,205,254,.55);}
+#crt{position:fixed;inset:0;z-index:20;pointer-events:none;
+  background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.12) 2px 3px);}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="g" width="320" height="200"></canvas>
+  <div id="msg">──</div>
+  <div id="ctrl">
+    <div id="dpad">
+      <div class="arm u">▲<small>クラブ</small></div><div class="arm d">▼<small>クラブ</small></div>
+      <div class="arm l">◀<small>ねらい</small></div><div class="arm r">▶<small>ねらい</small></div>
+      <div class="c"></div>
+    </div>
+    <div id="ab">
+      <div class="btn b" data-k="B">B<small>見る/戻す</small></div>
+      <div class="btn a" data-k="A">A<small>打つ</small></div>
+    </div>
+  </div>
+</div>
+<div id="veil"><div id="vin"></div></div>
+<div id="crt"></div>
+
+<script>
+"use strict";
+/* =========================================================================
+   木曜日の約束ゴルフ — 木曜の野望（プロト）
+   OHMAMA SOFT / 木曜日の迷宮 番外。単一HTML・バニラJS・依存なし。
+   真上から見下ろす ドット絵ゴルフ（オリジナル）。架空の「遠州からっ風カントリー倶楽部」3ホール。
+   -------------------------------------------------------------------------
+   ・約束戦士4人が 1つのボールを 1打ずつ 交代で 打つ（操作は 1人／回し遊びもOK）
+   ・ホールの前に 4人が「約束スコア（予算）」を 宣言 → 達成で ほめる／未達で 反省のひとこと
+   ・ショット：▲▼ クラブ → ◀▶ ねらい → Ａ ゲージ開始 → Ａ パワー → Ａ 方向（インパクト）
+   ・風／ラフ／バンカー／池／OB。池と OBは 1打罰で 近くから 打ち直し
+   ・グリーンに 乗ったら パター。カップの 近く（OK距離）は 自動で カップイン（お先に どうぞ）
+   ・ゲームオーバー なし。1ホールの 上限は パーの2倍（超えたら ギブアップ＝拾って 次へ）
+   ・最後は 反省会（こっちが 本番）
+   ========================================================================= */
+
+var W=320, H=200;
+var cv=document.getElementById('g'), cx=cv.getContext('2d');
+cx.imageSmoothingEnabled=false;
+var K={L:0,R:0,U:0,D:0};
+var G=null;
+function el(id){ return document.getElementById(id); }
+function say(s){ el('msg').innerHTML=s; }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function dist(ax,ay,bx,by){ var dx=bx-ax, dy=by-ay; return Math.sqrt(dx*dx+dy*dy); }
+function hash(n,k){ var x=Math.sin(n*12.9898+k*78.233)*43758.5453; return x-Math.floor(x); }
+
+/* ---------- 約束戦士 4人 ---------- */
+var PEOPLE=[
+  {nm:'佐藤',   call:'佐藤さん',     col:'#ff9a4a', cap:'#ffffff'},
+  {nm:'岩田',   call:'岩田君',       col:'#4ab0ff', cap:'#1a3a6a'},
+  {nm:'高林',   call:'高林君',       col:'#c86aff', cap:'#ffffff'},
+  {nm:'ミヤカワ', call:'ミヤカワくん', col:'#ffe14a', cap:'#c83a3a'}
+];
+
+/* ---------- クラブ（carry＝フルパワーの キャリー、ヤード） ---------- */
+var CLUBS=[
+  {id:'1W', nm:'ドライバー',   carry:228, spread:1.00},
+  {id:'3W', nm:'3番ウッド',    carry:205, spread:0.95},
+  {id:'5I', nm:'5番アイアン',  carry:175, spread:0.85},
+  {id:'7I', nm:'7番アイアン',  carry:150, spread:0.75},
+  {id:'9I', nm:'9番アイアン',  carry:125, spread:0.65},
+  {id:'PW', nm:'ピッチング',   carry:100, spread:0.60},
+  {id:'SW', nm:'サンド',       carry:72,  spread:0.60, sand:true},
+  {id:'PT', nm:'パター',       carry:0,   spread:0.50, putter:true}
+];
+var PT_IX=7;
+var LIE_NM={tee:'ティー', fairway:'フェアウェイ', rough:'ラフ', bunker:'バンカー', green:'グリーン', water:'池', ob:'OB'};
+function lieF(lie,club){
+  if(club.putter) return 1;
+  if(lie==='rough') return 0.80;
+  if(lie==='bunker') return club.sand?0.9:0.55;
+  return 1;
+}
+
+/* ---------- コース（架空：遠州からっ風カントリー倶楽部） ----------
+   座標＝ヤード（1ヤード＝1ドット）。x 右、y 下。ティーが 下、グリーンが 上。
+   path：コースの 中心線　fw：フェアウェイ 半幅　cw：OB杭までの 半幅
+   shapes：池（円 c,r／四角 rect）・バンカー　gr：グリーン [x,y,半径]　slope：グリーンの 傾き */
+var HOLES=[
+  {no:1, par:3, nm:'茶畑の 池越え', w:240, h:250,
+   tee:[120,218], cup:[118,47], gr:[120,48,12],
+   path:[[120,230],[120,30]], fw:15, cw:60,
+   shapes:[{t:'water',c:[120,90],r:22},{t:'bunker',c:[102,38],r:6},{t:'bunker',c:[137,58],r:5}],
+   wind:[1,4], windDir:null, slope:[0.6,0.2],
+   intro:'池越えの ショートホール。グリーンの 向こうは 一面の 茶畑だに。',
+   cad:'スポンジマン「池は 見なかったことに しよまい。見なけりゃ 無いのと 一緒だで」'},
+  {no:2, par:4, nm:'からっ風 ドッグレッグ', w:240, h:450,
+   tee:[92,420], cup:[160,50], gr:[160,52,12],
+   path:[[92,432],[96,190],[160,36]], fw:15, cw:46,
+   shapes:[{t:'bunker',c:[70,176],r:10},{t:'bunker',c:[126,176],r:6},{t:'water',c:[152,138],r:11},
+           {t:'bunker',c:[143,66],r:7},{t:'bunker',c:[178,40],r:6}],
+   wind:[3,6], windDir:[0.7,0.45], slope:[-0.7,0.3],
+   intro:'右に 曲がる ミドル。遠州名物 からっ風が 横から 吹いとるら。',
+   cad:'スポンジマン「角の 林は ショートカットの チャンス。……ぼくは 責任 とらんけど」'},
+  {no:3, par:5, nm:'みかん山と 小川の ロング', w:240, h:630,
+   tee:[120,598], cup:[122,50], gr:[122,52,12],
+   path:[[120,612],[108,400],[140,212],[122,36]], fw:15, cw:46,
+   shapes:[{t:'water',rect:[0,292,240,12]},{t:'bunker',c:[84,392],r:9},{t:'bunker',c:[162,216],r:8},
+           {t:'water',c:[88,98],r:15},{t:'bunker',c:[143,40],r:6},{t:'bunker',c:[101,30],r:6}],
+   wind:[1,5], windDir:null, slope:[0.5,-0.5],
+   intro:'最後は ロング。途中に 小川、グリーン左に 池。みかん山を 見ながら 3打で 乗せりん。',
+   cad:'スポンジマン「小川は 飛び越えるだけ。……在庫の 山も そうやって 越えてきたら？」'}
+];
+
+/* ---------- コース形状の 計算 ---------- */
+function segDist(px,py,ax,ay,bx,by){
+  var vx=bx-ax, vy=by-ay, L2=vx*vx+vy*vy, t=L2?((px-ax)*vx+(py-ay)*vy)/L2:0;
+  t=clamp(t,0,1);
+  return {d:dist(px,py,ax+vx*t,ay+vy*t), t:t};
+}
+function pathInfo(h,px,py){
+  var best=1e9, bs=0, acc=0, i;
+  for(i=0;i<h.path.length-1;i++){
+    var a=h.path[i], b=h.path[i+1], L=dist(a[0],a[1],b[0],b[1]);
+    var r=segDist(px,py,a[0],a[1],b[0],b[1]);
+    if(r.d<best){ best=r.d; bs=acc+r.t*L; }
+    acc+=L;
+  }
+  return {d:best, s:bs, L:acc};
+}
+function pathPoint(h,s){
+  var acc=0, i;
+  for(i=0;i<h.path.length-1;i++){
+    var a=h.path[i], b=h.path[i+1], L=dist(a[0],a[1],b[0],b[1]);
+    if(s<=acc+L){ var t=(s-acc)/L; return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t]; }
+    acc+=L;
+  }
+  var e=h.path[h.path.length-1]; return [e[0],e[1]];
+}
+function terrRaw(h,x,y){
+  if(x<0||y<0||x>=h.w||y>=h.h) return 'ob';
+  var g=h.gr;
+  if(dist(x,y,g[0],g[1])<=g[2]) return 'green';
+  var i;
+  for(i=0;i<h.shapes.length;i++){
+    var s=h.shapes[i], inn=false;
+    if(s.c) inn=dist(x,y,s.c[0],s.c[1])<=s.r;
+    else if(s.rect) inn=(x>=s.rect[0]&&x<s.rect[0]+s.rect[2]&&y>=s.rect[1]&&y<s.rect[1]+s.rect[3]);
+    if(inn) return s.t;
+  }
+  var pi=pathInfo(h,x,y);
+  if(pi.d>h.cw) return 'ob';
+  if(dist(x,y,h.tee[0],h.tee[1])<=7) return 'tee';
+  if(pi.d<=h.fw || dist(x,y,g[0],g[1])<=g[2]+4) return 'fairway';
+  return 'rough';
+}
+function terr(x,y){ return terrRaw(HOLE(),x,y); }
+function HOLE(){ return HOLES[G.hole]; }
+
+/* ---------- ホールの 絵（オフスクリーンに 1回だけ 描く） ---------- */
+var HCV=[];
+function hexRGB(c){ return [parseInt(c.substr(1,2),16),parseInt(c.substr(3,2),16),parseInt(c.substr(5,2),16)]; }
+function makeHoleCanvas(hi){
+  if(HCV[hi]) return HCV[hi];
+  var h=HOLES[hi];
+  var c=document.createElement('canvas'); c.width=h.w; c.height=h.h;
+  var g=c.getContext('2d');
+  if(!g || !g.createImageData){ HCV[hi]=c; return c; }
+  var img=g.createImageData(h.w,h.h), d=img.data, x, y;
+  var P={
+    tea1:hexRGB('#2c6a33'), tea2:hexRGB('#3f8a3f'), forest:hexRGB('#1f4f2c'), forest2:hexRGB('#2a6236'),
+    rough:hexRGB('#3f8f3a'), rough2:hexRGB('#4a9c42'),
+    fw1:hexRGB('#6cc04a'), fw2:hexRGB('#61b343'),
+    gr1:hexRGB('#8ee060'), gr2:hexRGB('#84d658'), fringe:hexRGB('#74c850'),
+    sand:hexRGB('#ead99c'), sand2:hexRGB('#d8c482'),
+    water:hexRGB('#2f6fd0'), water2:hexRGB('#5a9af0'), tee:hexRGB('#7ccc56')
+  };
+  for(y=0;y<h.h;y++) for(x=0;x<h.w;x++){
+    var t=terrRaw(h,x+0.5,y+0.5), r=hash(x*7+y*131,3), col;
+    if(t==='ob'){
+      var pi=pathInfo(h,x,y);
+      if(pi.d>h.cw+16) col=((y>>2)%2)?(r<0.12?P.tea2:P.tea1):(r<0.2?P.tea1:P.tea2);   // 茶畑の 畝
+      else col=r<0.25?P.forest2:P.forest;
+    }else if(t==='rough') col=r<0.3?P.rough2:P.rough;
+    else if(t==='fairway'){
+      var gg=h.gr; col=(dist(x,y,gg[0],gg[1])<=gg[2]+4 && dist(x,y,gg[0],gg[1])>gg[2])?P.fringe:((Math.floor(y/8)%2)?P.fw1:P.fw2);
+    }
+    else if(t==='green') col=(Math.floor((x+y)/5)%2)?P.gr1:P.gr2;
+    else if(t==='bunker') col=r<0.25?P.sand2:P.sand;
+    else if(t==='water') col=(r<0.05||((x+y*3)%17===0&&r<0.5))?P.water2:P.water;
+    else col=P.tee;
+    var k=(y*h.w+x)*4; d[k]=col[0]; d[k+1]=col[1]; d[k+2]=col[2]; d[k+3]=255;
+  }
+  g.putImageData(img,0,0);
+  /* 林の 松 */
+  var i, j;
+  for(y=4;y<h.h;y+=9) for(x=4;x<h.w;x+=9){
+    var jx=x+Math.floor(hash(x,y)*5)-2, jy=y+Math.floor(hash(y,x)*5)-2;
+    var pi2=pathInfo(h,jx,jy);
+    if(pi2.d>h.cw+3 && pi2.d<h.cw+15 && hash(jx,jy*3)>0.25){
+      g.fillStyle='#16391f'; g.fillRect(jx-2,jy-1,5,4); g.fillRect(jx-1,jy-3,3,2);
+      g.fillStyle='#2f7a3e'; g.fillRect(jx-1,jy-2,2,2);
+    }
+  }
+  /* みかんの 木（ロングの 右奥） */
+  if(hi===2){
+    for(i=0;i<14;i++){ var mx=200+Math.floor(hash(i,1)*34), my=120+Math.floor(hash(i,2)*260);
+      if(terrRaw(h,mx,my)!=='ob') continue;
+      g.fillStyle='#1d5a26'; g.fillRect(mx-3,my-3,7,6); g.fillStyle='#ffa020'; g.fillRect(mx-1,my-1,1,1); g.fillRect(mx+2,my,1,1); }
+  }
+  /* OB杭（白） */
+  var L=pathInfo(h,0,0).L, s;
+  for(s=0;s<L;s+=14){
+    var p=pathPoint(h,s), q=pathPoint(h,Math.min(L,s+1)), nx=-(q[1]-p[1]), ny=q[0]-p[0], nl=Math.sqrt(nx*nx+ny*ny)||1;
+    nx/=nl; ny/=nl;
+    for(j=-1;j<=1;j+=2){
+      var ox=Math.round(p[0]+nx*h.cw*j), oy=Math.round(p[1]+ny*h.cw*j);
+      if(terrRaw(h,ox,oy)==='water') continue;
+      g.fillStyle='#ffffff'; g.fillRect(ox,oy-1,1,2); g.fillStyle='#c83a3a'; g.fillRect(ox,oy-2,1,1);
+    }
+  }
+  /* ティーマーカー */
+  g.fillStyle='#ff4a4a'; g.fillRect(h.tee[0]-5,h.tee[1]-1,2,2); g.fillRect(h.tee[0]+4,h.tee[1]-1,2,2);
+  HCV[hi]=c;
+  return c;
+}
+
+/* =========================================================================
+   音（WebAudio合成・外部ファイルなし）
+   ========================================================================= */
+var AC=null, MEDIA_UNLOCKED=false;
+function unlockMedia(){
+  /* iPhoneのサイレントスイッチ対策：無音の<audio>をループ再生して メディア再生扱いにする */
+  if(MEDIA_UNLOCKED) return;
+  try{
+    var sr=8000, n=800;
+    var buf=new ArrayBuffer(44+n), v=new DataView(buf);
+    function ws(o,s){ for(var i=0;i<s.length;i++) v.setUint8(o+i,s.charCodeAt(i)); }
+    ws(0,'RIFF'); v.setUint32(4,36+n,true); ws(8,'WAVE'); ws(12,'fmt ');
+    v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+    v.setUint32(24,sr,true); v.setUint32(28,sr,true); v.setUint16(32,1,true); v.setUint16(34,8,true);
+    ws(36,'data'); v.setUint32(40,n,true);
+    for(var i2=0;i2<n;i2++) v.setUint8(44+i2,128);
+    var a=document.createElement('audio');
+    a.src=URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+    a.loop=true; a.volume=0.01; a.setAttribute('playsinline','');
+    var pr=a.play();
+    if(pr&&pr.then) pr.then(function(){ MEDIA_UNLOCKED=true; }).catch(function(){});
+  }catch(e){}
+}
+function initAudio(){
+  unlockMedia();
+  if(AC){ try{ if(AC.state==='suspended') AC.resume(); }catch(e){} return; }
+  try{ var C=window.AudioContext||window.webkitAudioContext; if(C) AC=new C(); }catch(e){ AC=null; }
+}
+function tone(f0,f1,dur,vol,type,at){
+  if(!AC) return;
+  try{
+    var t=at||AC.currentTime;
+    var o=AC.createOscillator(), g=AC.createGain();
+    o.type=type||'square';
+    o.frequency.setValueAtTime(f0,t);
+    if(f1) o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+    g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+dur+0.02);
+  }catch(e){}
+}
+function noise(dur,vol,f0,f1,at){
+  if(!AC) return;
+  try{
+    var t=at||AC.currentTime, sr=AC.sampleRate, len=Math.floor(sr*dur);
+    var buf=AC.createBuffer(1,len,sr), d=buf.getChannelData(0), i;
+    for(i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,1.3);
+    var s=AC.createBufferSource(); s.buffer=buf;
+    var lp=AC.createBiquadFilter(); lp.type='lowpass';
+    lp.frequency.setValueAtTime(f0,t); lp.frequency.exponentialRampToValueAtTime(f1,t+dur);
+    var g=AC.createGain(); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    s.connect(lp); lp.connect(g); g.connect(AC.destination); s.start(t);
+  }catch(e){}
+}
+function sfx(k){
+  var t=AC?AC.currentTime:0, i;
+  if(k==='shot'){ noise(0.06,0.5,6000,2000); tone(1900,900,0.12,0.10,'square'); tone(2800,1400,0.08,0.05,'triangle'); }
+  else if(k==='putt'){ tone(900,500,0.05,0.10,'triangle'); noise(0.03,0.2,3000,1000); }
+  else if(k==='cup'){ tone(1200,0,0.06,0.10,'triangle',t); tone(800,0,0.06,0.10,'triangle',t+0.07);
+    var ns=[523,659,784,1047,1319]; for(i=0;i<ns.length;i++) tone(ns[i],0,0.16,0.10,'square',t+0.2+i*0.1); }
+  else if(k==='water'){ noise(0.45,0.55,1200,120); tone(600,120,0.35,0.12,'sine'); tone(300,90,0.4,0.08,'triangle',t+0.1); }
+  else if(k==='ob'){ tone(220,0,0.18,0.10,'square',t); tone(165,0,0.3,0.10,'square',t+0.2); }
+  else if(k==='sand'){ noise(0.2,0.35,1500,300); }
+  else if(k==='land'){ tone(260,140,0.06,0.10,'triangle'); }
+  else if(k==='ok'){ tone(988,0,0.1,0.09,'square',t); tone(1319,0,0.18,0.09,'square',t+0.1); }
+  else if(k==='tick'){ tone(1400,0,0.025,0.04,'square'); }
+  else if(k==='sel'){ tone(660,0,0.05,0.06,'square'); }
+  else if(k==='giveup'){ tone(392,0,0.15,0.09,'triangle',t); tone(330,0,0.15,0.09,'triangle',t+0.16); tone(262,0,0.3,0.09,'triangle',t+0.32); }
+}
+/* ---------- BGM：drive.html の 逐次スケジューラを 移植（一括予約は しない）
+   300msごとに 先の1.8秒ぶんだけ 予約。のどかな チップチューン（C→Am→F→G・8小節ループ）。
+   style：'nodoka'（ふつう）／'green'（グリーン上・しずか）／'hansei'（反省会・まったり） */
+var BGM=null, BGMst=null, BGMtm=null;
+var BPM=100, BEAT=60000/(BPM*2);         // 8分音符の 長さ（ms）
+var MEL=[ 72,0,76,0,79,77,76,0,  76,0,74,72,69,0,72,0,  69,0,72,0,77,76,74,0,  74,0,71,0,67,0,-1,0,
+          79,0,76,0,72,74,76,0,  81,0,79,76,74,0,72,0,  77,0,76,74,72,0,69,0,  71,0,74,0,72,0,-1,0 ];
+var CHD=[[48,0],[45,1],[41,0],[43,0],[48,0],[45,1],[41,0],[43,0]];   // [根音, 短調?]
+var MELD=(function(){ var r=[], i, j; for(i=0;i<MEL.length;i++){ j=1; while(MEL[(i+j)%MEL.length]===0 && j<8) j++; r.push(j); } return r; })();
+function fqM(m){ return 440*Math.pow(2,(m-69)/12); }
+function bgmOsc(t,m,dur,vol,type){
+  var o=AC.createOscillator(), g=AC.createGain();
+  o.type=type; o.frequency.value=fqM(m);
+  g.gain.setValueAtTime(vol,t); g.gain.setValueAtTime(vol,t+dur*0.6); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.connect(g); g.connect(BGMst.master); o.start(t); o.stop(t+dur+0.02);
+}
+function bgmNoise(t,dur,hpf,vol){
+  var s=AC.createBufferSource(); s.buffer=BGMst.hb;
+  var f=AC.createBiquadFilter(); f.type='highpass'; f.frequency.value=hpf;
+  var g=AC.createGain();
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  s.connect(f); f.connect(g); g.connect(BGMst.master); s.start(t); s.stop(t+dur+0.02);
+}
+function bgmKick(t){
+  var o=AC.createOscillator(), g=AC.createGain();
+  o.type='sine'; o.frequency.setValueAtTime(130,t); o.frequency.exponentialRampToValueAtTime(45,t+0.1);
+  g.gain.setValueAtTime(0.5,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.16);
+  o.connect(g); g.connect(BGMst.master); o.start(t); o.stop(t+0.18);
+}
+function bgmStep(i,t){
+  if(i%2===1){ if(BGMst.style!=='hansei') bgmNoise(t,0.025,9000,0.05); return; }   // 裏の 16分＝ハイハット
+  var e8=BEAT/1000, n8=(i/2)%64, bar=Math.floor(n8/8), pos=n8%8, ch=CHD[bar], st=BGMst.style;
+  var m=MEL[n8];
+  if(m>0){
+    if(st==='green') bgmOsc(t,m,e8*MELD[n8]*0.9,0.05,'triangle');
+    else if(st==='hansei') bgmOsc(t,m-12,e8*MELD[n8]*0.95,0.09,'triangle');
+    else bgmOsc(t,m,e8*MELD[n8]*0.85,0.055,'square');
+  }
+  /* ベース（三角波）：表拍に 根音、裏に 5度 */
+  if(pos===0||pos===4) bgmOsc(t,ch[0]-12+(pos===4&&st!=='green'?0:0),e8*1.8,0.20,'triangle');
+  if((pos===2||pos===6) && st!=='green') bgmOsc(t,ch[0]-12+7,e8*1.6,0.16,'triangle');
+  /* 和音（小さく） */
+  if(pos===0){ var th=ch[1]?3:4; bgmOsc(t,ch[0]+12,e8*7,0.022,'square'); bgmOsc(t,ch[0]+12+th,e8*7,0.022,'square'); bgmOsc(t,ch[0]+19,e8*7,0.02,'square'); }
+  /* ドラム（ぽこぽこ） */
+  if(st==='nodoka'){
+    if(pos===0||pos===4) bgmKick(t);
+    if(pos===2||pos===6) bgmNoise(t,0.06,2500,0.12);
+  }else if(st==='hansei'){
+    if(pos===0) bgmKick(t);
+  }
+}
+function bgmTick(){
+  if(!AC||!BGMst) return;
+  try{
+    var s16=BEAT/2000, e8=s16*2;
+    var horizon=AC.currentTime+1.8, guard=0;
+    while(guard++<80){
+      var i=BGMst.step;
+      var t=BGMst.t0+Math.floor(i/2)*e8+(i%2)*BGMst.sw*e8;
+      if(t>horizon) break;
+      if(t>=AC.currentTime-0.05) bgmStep(i%128,t);
+      BGMst.step++;
+    }
+  }catch(e){}
+}
+function bgmStart(style){
+  if(!AC) return;
+  try{
+    if(AC.state==='suspended') AC.resume();
+    bgmStop();
+    var master=AC.createGain(); master.gain.value=0.24; master.connect(AC.destination);
+    BGM=master;
+    var hb=AC.createBuffer(1,Math.floor(AC.sampleRate*0.15),AC.sampleRate);
+    var hd=hb.getChannelData(0), i;
+    for(i=0;i<hd.length;i++) hd[i]=(Math.random()*2-1);
+    BGMst={style:style||'nodoka', master:master, hb:hb, t0:AC.currentTime+0.12, step:0, sw:0.6};
+    bgmTick();
+    BGMtm=setInterval(bgmTick, 300);
+  }catch(e){}
+}
+function bgmStop(){
+  if(BGMtm){ clearInterval(BGMtm); BGMtm=null; }
+  BGMst=null;
+  if(BGM){ try{ BGM.gain.setTargetAtTime(0.0001,AC.currentTime,0.12); }catch(e){} BGM=null; }
+}
+function bgmSetStyle(style){
+  if(!BGMst){ bgmStart(style); return; }
+  BGMst.style=style;
+}
+
+/* =========================================================================
+   セリフ（遠州弁・経営者あるある。人を 下げずに 自虐で 着地）
+   ========================================================================= */
+var PROMISE_TALK=[
+  /* 佐藤さん：保守的な 予算 */
+  ['予算は 堅く 見とくのが 経営だに。ボギーで 約束しとくわ',
+   '去年の 実績ベースで いくだら。……去年も 崩れたけど',
+   '銀行さんには 控えめに 出すのが 長続きの コツだに'],
+  /* 岩田君：強気の 予算 */
+  ['パーで いくに！ 予算は 気合いで 組むもんだら',
+   '上方修正 前提で パー！ もう 社内にも 言っちゃったじゃん',
+   '数字は 言った者勝ちだら。……言ったからには やるで'],
+  /* 高林君：見積もりは 高めに */
+  ['見積もりと 一緒。最初は 余裕 持たせて 出しとくずら',
+   'どうせ コストダウン要請が 来るで、2打 のせとくじゃん',
+   '安全率 込みだに。……現場には 内緒だで'],
+  /* ミヤカワくん：社長の 約束は 大きく */
+  ['社長の 約束は 大きく！ 目標は 高く 言っとくだに',
+   '目標は 高く、言い訳は あとで 考えるだら',
+   'やらまいか！ ……数字の 根拠は 気合いだに']
+];
+var PRAISE=[
+  ['堅実 経営の 勝利だに','予算どおり。地味だけど これが 一番 えらいら'],
+  ['ほらね、気合いの 予算も 通るじゃん','言ったとおり やった！ 今夜の ビールは うまいに'],
+  ['余裕 持たせて 正解だったずら','見積もりの 読みが ぴったりだに'],
+  ['有言実行！ ……今日の 反省会、おごるとは 言っとらんで','社長の 約束、守ったに！ 写真 撮っといて']
+];
+var SORRY=[
+  ['保守的に 組んだのに 未達……。いや、見通しが 甘いのは 俺の 癖だに','控えめに 言ったのに これか。……来期は もっと 控えめに いくら'],
+  ['風が 想定外だった！ ……って 毎期 言っとるな、俺','気合いだけじゃ 届かんかった。段取りから 見直すだに'],
+  ['外部環境の せいに したいけど、クラブ 選んだの 俺だったわ','余裕 持たせたのに 足らんかったずら。……現場の みんなの 気持ちが わかったわ'],
+  ['為替の 影響だに。……ゴルフに 為替は 関係ないら。反省しとく','大きく 言いすぎた。……でも 目標は 下げんで、来週も 言うだに']
+];
+var SHOT_TALK={
+  nice:['ナイスショット！ 段取り どおりだに','おっ、計画 どおりじゃん','これは 稟議 一発 通過の 当たりだら','いい音！ 設備投資した かいが あったに'],
+  fair:['まあまあ。可もなく 不可もなくが いちばんだら','フェアウェイ キープ。在庫も これくらい 素直だと いいに'],
+  rough:['ラフ……。まあ 現場は いつも ラフだに','ラフに 入った。……段取り替えに 手間どる 感じだら','深いずら。月末の 書類の 山みたい'],
+  bunker:['バンカー……。在庫の 山に 埋もれた 気分だら','砂の 中。……でも 掘れば 何か 出てくるじゃん'],
+  green:['乗った！ 納期 どおりに グリーン オンだに','オン！ 検査 合格だら'],
+  water:['池ポチャ！ ……損切りも 経営判断だに（1打罰）','ポチャン。……水に 流すしか ないら（1打罰）'],
+  ob:['OB！ 予算 オーバー……近くから 打ち直しだら（1打罰）','OB……。出ていった 経費は 戻らんに（1打罰）'],
+  puttMiss:['惜しい！ あと ひと押し……値上げ 交渉と 一緒だに','カップに 嫌われた。……お客さんにも よく 嫌われるら','届かんかった。……現場に 言う 前に 自分で 言うわ、「強めに」'],
+  cup:['カップイン！ 検収 完了だに','入った！ 今の 1打、決算書に 載せたいら','チャリーン。……入金の 音も これくらい 気持ちいいと いいに'],
+  chip:['チップイン！！ 飛び込み 受注 みたいな もんだら！']
+};
+var OWNER_OK=['いいよ いいよ、OKだに。お先に どうぞ','そこは OK！ 反省会の 時間が 大事だで','OK、OK。……社長同士の 武士の 情けだら'];
+var GIVEUP_TALK=['上限 到達。拾って 次 いくに。……損切りの 早さも 経営者の 腕だら','パーの 2倍で 打ち止め。……撤退ラインを 決めとくのは 大事だに'];
+
+/* =========================================================================
+   状態
+   ========================================================================= */
+var IMP=0.1, ACCW=0.10, PSPD=0.75, ASPD=0.85, OKD=1.3, CUPR=0.35;
+function newGame(){
+  return {state:'title', t:0, hole:0, turn:0, scores:[], promises:[], shotsBy:[0,0,0,0], niceBy:[0,0,0,0],
+          okCount:0, pen:0, ball:{x:0,y:0}, lie:'tee', club:0, aim:-Math.PI/2, power:0, gv:0, gdir:1,
+          accErr:0, strokes:0, holed:false, giveup:false, fly:null, after:0, afterNext:null,
+          cam:{x:0,y:0,z:1}, look:false, wind:{x:0,y:0,s:0}, putMax:10, popup:null, popT:0,
+          prevU:0, prevD:0, lastPen:0, chip:false, tgt:null};
+}
+function curPerson(){ return PEOPLE[G.turn%4]; }
+
+function startHole(){
+  var h=HOLE();
+  makeHoleCanvas(G.hole);
+  G.ball={x:h.tee[0], y:h.tee[1]};
+  G.strokes=0; G.holed=false; G.giveup=false; G.lastPen=0;
+  /* 風（m/s）：からっ風の ホールは 北西から 強め */
+  var s=h.wind[0]+Math.random()*(h.wind[1]-h.wind[0]), a;
+  if(h.windDir){ a=Math.atan2(h.windDir[1],h.windDir[0])+(Math.random()-0.5)*0.6; }
+  else a=Math.random()*Math.PI*2;
+  G.wind={x:Math.cos(a)*s, y:Math.sin(a)*s, s:s};
+  /* 約束スコア（予算）の 宣言 */
+  var p=h.par, pr=[
+    p+1+(Math.random()<0.25?1:0),
+    p+(Math.random()<0.3?1:0),
+    p+2,
+    p-(Math.random()<0.6?1:0)
+  ];
+  G.promises[G.hole]=pr;
+  G.cam={x:G.ball.x, y:G.ball.y-60, z:1};
+  promiseScreen();
+}
+function allowedClubs(lie){
+  var r=[], i;
+  if(lie==='green') return [PT_IX];
+  for(i=0;i<PT_IX;i++){ if(i===0 && lie!=='tee') continue; r.push(i); }
+  return r;
+}
+/* おすすめの ねらい先：届く範囲で、フェアウェイ／グリーンの いちばん先 */
+function autoTarget(){
+  var h=HOLE(), b=G.ball, cl=allowedClubs(G.lie), best=null, s;
+  var reach=CLUBS[cl[0]].carry*lieF(G.lie,CLUBS[cl[0]]);
+  var dc=dist(b.x,b.y,h.cup[0],h.cup[1]);
+  if(dc<=reach+8) return {x:h.cup[0], y:h.cup[1], cup:true};
+  var pi=pathInfo(h,b.x,b.y);
+  for(s=pi.s+10;s<=pi.L;s+=3){
+    var pt=pathPoint(h,s), dd=dist(b.x,b.y,pt[0],pt[1]);
+    if(dd>reach) continue;
+    var t=terr(pt[0],pt[1]); if(t!=='fairway'&&t!=='green') continue;
+    var p2=pathPoint(h,s+18), t2=terr(p2[0],p2[1]); if(t2==='water'||t2==='ob'||t2==='bunker') continue;
+    best=pt;
+  }
+  if(!best) best=pathPoint(h,Math.min(pi.L,pi.s+reach*0.8));
+  return {x:best[0], y:best[1], cup:false};
+}
+function chooseClub(need){
+  var cl=allowedClubs(G.lie), i;
+  if(cl.length===1) return cl[0];
+  for(i=cl.length-1;i>=0;i--){ var c=CLUBS[cl[i]]; if(c.carry*lieF(G.lie,c)>=need) return cl[i]; }
+  return cl[0];
+}
+function prepShot(){
+  var h=HOLE(), b=G.ball;
+  G.lie=terr(b.x,b.y);
+  if(G.strokes===0) G.lie='tee';
+  if(G.lie==='tee' && G.strokes>0) G.lie='fairway';
+  var dc=dist(b.x,b.y,h.cup[0],h.cup[1]);
+  if(G.lie==='green' && dc<=OKD && G.strokes>0){ G.club=PT_IX; settleOK(); return; }
+  if(G.lie==='green'){
+    G.club=PT_IX;
+    G.aim=Math.atan2(h.cup[1]-b.y,h.cup[0]-b.x);
+    G.putMax=clamp(dc*1.6+1.5,6,45);
+    G.tgt={x:h.cup[0], y:h.cup[1], cup:true};
+    bgmSetStyle('green');
+  }else{
+    var tg=autoTarget();
+    G.tgt=tg;
+    var need=dist(b.x,b.y,tg.x,tg.y);
+    if(tg.cup) need=Math.max(10,need-6);
+    G.club=chooseClub(need);
+    G.aim=Math.atan2(tg.y-b.y,tg.x-b.x);
+    if(BGMst && BGMst.style!=='nodoka') bgmSetStyle('nodoka');
+  }
+  G.state='aim'; G.look=false; G.gv=0;
+  var p=curPerson();
+  say('<b style="color:'+p.col+'">'+p.call+'</b>の 番（'+(G.strokes+1)+'打目）　'+(G.lie==='green'?'パターで 残り '+dc.toFixed(1)+'Y':'残り '+Math.round(dc)+'Y・'+LIE_NM[G.lie])+
+      '<br><span style="color:#9a8ac0;font-size:11px">▲▼ クラブ　◀▶ ねらい　Ａ で ゲージ</span>');
+}
+
+/* ---------- 入力 ---------- */
+var VEIL_ON=false, VEIL_GO=null;
+function pressA(){
+  if(VEIL_ON){ if(VEIL_GO) VEIL_GO(); return; }
+  if(!G) return;
+  if(G.state==='aim'){ G.state='power'; G.gv=0; G.gdir=1; G.look=false; sfx('tick'); }
+  else if(G.state==='power'){ G.power=clamp(G.gv,0.02,1); G.state='acc'; G.gdir=-1; sfx('tick'); }
+  else if(G.state==='acc'){ G.accErr=clamp((G.gv-IMP)/ACCW,-1.5,1.5); fire(); }
+}
+function pressB(){
+  if(VEIL_ON||!G) return;
+  if(G.state==='aim'){ G.look=!G.look; sfx('sel'); }
+  else if(G.state==='power'||G.state==='acc'){ G.state='aim'; G.gv=0; say('素振り やり直し。……準備は 何回でも していいだに'); }
+}
+function clubStep(d){
+  if(!G||G.state!=='aim') return;
+  var cl=allowedClubs(G.lie), ix=cl.indexOf(G.club);
+  if(ix<0) ix=0;
+  ix=clamp(ix+d,0,cl.length-1);
+  if(cl[ix]!==G.club){ G.club=cl[ix]; sfx('sel'); }
+}
+
+/* ---------- ショット ---------- */
+function fire(){
+  var h=HOLE(), b=G.ball, club=CLUBS[G.club], p=G.power, e=G.accErr;
+  var who=G.turn%4;
+  G.shotsBy[who]++; G.strokes++;
+  var ang, ex, ey, carry, roll=0, flight;
+  if(club.putter){
+    var d=G.putMax*p*(1-0.05*Math.max(0,Math.abs(e)-1));
+    ang=G.aim+e*0.13+(Math.random()-0.5)*0.04;
+    var sl=h.slope;
+    ex=b.x+Math.cos(ang)*d+sl[0]*d/10; ey=b.y+Math.sin(ang)*d+sl[1]*d/10;
+    flight={sx:b.x, sy:b.y, lx:b.x, ly:b.y, ex:ex, ey:ey, carry:0, t:0, ft:0, rt:0.35+d/40, putt:true};
+    sfx('putt');
+  }else{
+    var lf=lieF(G.lie,club);
+    carry=club.carry*p*lf*(1-0.1*Math.max(0,Math.abs(e)-1));
+    var scat=(G.lie==='rough'?0.05:(G.lie==='bunker'?0.07:0.03));
+    ang=G.aim+e*0.13*club.spread+(Math.random()-0.5)*2*scat;
+    var drift=carry/100*1.6;
+    var lx=b.x+Math.cos(ang)*carry+G.wind.x*drift, ly=b.y+Math.sin(ang)*carry+G.wind.y*drift;
+    var lt=terr(lx,ly);
+    var rf={fairway:0.08, tee:0.08, rough:0.02, green:0.06, bunker:0}[lt]||0;
+    roll=carry*rf;
+    var rdx=lx-b.x, rdy=ly-b.y, rl=Math.sqrt(rdx*rdx+rdy*rdy)||1;
+    ex=lx+rdx/rl*roll; ey=ly+rdy/rl*roll;
+    flight={sx:b.x, sy:b.y, lx:lx, ly:ly, ex:ex, ey:ey, carry:carry, t:0, ft:0.7+carry/260, rt:roll>0.5?0.35+roll/60:0, putt:false};
+    sfx(G.lie==='bunker'?'sand':'shot');
+  }
+  G.fly=flight; G.state='fly';
+  G.nice=(!club.putter && Math.abs(e)<0.35 && p>0.6);
+}
+/* 池・OBから 近くに 戻す（飛んできた 線を さかのぼって 安全な 所） */
+function dropNear(sx,sy,ex,ey){
+  var t, k;
+  for(t=1;t>=0;t-=0.02){
+    var x=sx+(ex-sx)*t, y=sy+(ey-sy)*t, tt=terr(x,y);
+    if(tt!=='water'&&tt!=='ob'){
+      var L=dist(sx,sy,ex,ey)||1, bx=x-(ex-sx)/L*3, by=y-(ey-sy)/L*3;
+      for(k=0;k<6;k++){ var t3=terr(bx,by); if(t3!=='water'&&t3!=='ob') return {x:bx,y:by};
+        bx-=(ex-sx)/L*3; by-=(ey-sy)/L*3; }
+      return {x:x,y:y};
+    }
+  }
+  return {x:sx,y:sy};
+}
+/* 線分が カップの 近くを 通るか（通った時の 先の 余り距離を 返す） */
+function passCup(ax,ay,bx,by){
+  var h=HOLE(), r=segDist(h.cup[0],h.cup[1],ax,ay,bx,by);
+  if(r.d>CUPR) return -1;
+  return dist(ax,ay,bx,by)*(1-r.t);
+}
+function updateFly(dt){
+  var f=G.fly; f.t+=dt;
+  if(!f.putt && f.t<f.ft){ var u=f.t/f.ft; G.ball.x=f.sx+(f.lx-f.sx)*u; G.ball.y=f.sy+(f.ly-f.sy)*u; G.ball.h=Math.sin(u*Math.PI)*Math.min(26,f.carry*0.13); return; }
+  G.ball.h=0;
+  if(!f.landed){
+    f.landed=true;
+    var lt=terr(f.lx,f.ly);
+    if(!f.putt){
+      if(lt==='water'||lt==='ob'){ penalty(lt,f.sx,f.sy,f.lx,f.ly); return; }
+      if(lt==='bunker') sfx('sand'); else sfx('land');
+    }
+    f.rx=f.lx; f.ry=f.ly; f.r0=f.t;
+  }
+  /* 転がり（途中で 池・OB・バンカー・カップを 判定） */
+  var rt=f.rt, u2=rt>0?clamp((f.t-f.r0)/rt,0,1):1, e2=1-(1-u2)*(1-u2);
+  var nx=f.lx+(f.ex-f.lx)*e2, ny=f.ly+(f.ey-f.ly)*e2;
+  var steps=4, i;
+  for(i=1;i<=steps;i++){
+    var qx=G.ball.x+(nx-G.ball.x)*i/steps, qy=G.ball.y+(ny-G.ball.y)*i/steps, tq=terr(qx,qy);
+    var pcd=passCup(G.ball.x,G.ball.y,qx,qy);
+    var over=(1-e2)*dist(f.lx,f.ly,f.ex,f.ey)+(pcd>0?pcd:0);
+    if(pcd>=0 && over<=(f.putt?1.2:3) && (f.putt||terr(f.lx,f.ly)==='green'||tq==='green')){
+      G.ball.x=HOLE().cup[0]; G.ball.y=HOLE().cup[1]; holeOut(f.putt?'cup':'chip'); return;
+    }
+    if(tq==='water'||tq==='ob'){ penalty(tq,f.sx,f.sy,qx,qy); return; }
+    G.ball.x=qx; G.ball.y=qy;
+    if(tq==='bunker' && !f.putt && terr(f.lx,f.ly)!=='bunker'){ u2=1; break; }
+  }
+  if(u2>=1) settle();
+}
+function penalty(kind,sx,sy,x,y){
+  var d=dropNear(sx,sy,x,y);
+  G.strokes++; G.pen++; G.lastPen=1;
+  sfx(kind==='water'?'water':'ob');
+  G.popup=(kind==='water'?'池ポチャ！ +1打':'O B ！ +1打'); G.popT=90;
+  G.ball.x=d.x; G.ball.y=d.y; G.ball.h=0;
+  reaction(pick(SHOT_TALK[kind]));
+}
+function settle(){
+  var h=HOLE(), b=G.ball, t=terr(b.x,b.y), dc=dist(b.x,b.y,h.cup[0],h.cup[1]);
+  if(t==='green' && dc<=OKD){ G.turn++; settleOK(); return; }
+  var k;
+  if(G.fly.putt) k='puttMiss';
+  else if(t==='green'){ k='green'; }
+  else if(t==='bunker') k='bunker';
+  else if(t==='rough') k='rough';
+  else k=G.nice?'nice':'fair';
+  if(G.nice && (t==='fairway'||t==='green')) G.niceBy[G.turn%4]++;
+  reaction(pick(SHOT_TALK[k]));
+}
+/* OK（お先に どうぞ）：今の 打順の 人が 沈めた ことに する */
+function settleOK(){
+  G.strokes++; G.shotsBy[G.turn%4]++; G.okCount++;
+  sfx('ok');
+  G.popup='O K ！'; G.popT=80;
+  holeOut('ok');
+}
+function reaction(line){
+  var p=curPerson();
+  say('<b style="color:'+p.col+'">'+p.nm+'</b>「'+line+'」');
+  G.state='after'; G.after=70;
+  G.afterNext=function(){
+    G.turn++;
+    if(G.strokes>=HOLE().par*2){ giveUp(); return; }
+    prepShot();
+  };
+}
+function holeOut(kind){
+  G.holed=true;
+  var p=curPerson(), line;
+  if(kind==='ok'){
+    var giver=PEOPLE[(G.turn+1)%4];
+    line='<b style="color:'+giver.col+'">'+giver.nm+'</b>「'+pick(OWNER_OK)+'」';
+    sfx('cup');
+  }else{
+    sfx('cup');
+    G.popup=(kind==='chip'?'チップイン！':'カップイン！'); G.popT=100;
+    line='<b style="color:'+p.col+'">'+p.nm+'</b>「'+pick(SHOT_TALK[kind])+'」';
+  }
+  G.scores[G.hole]={s:G.strokes, gu:false};
+  say(line);
+  G.state='after'; G.after=110;
+  G.afterNext=function(){ G.turn++; holeEnd(); };
+}
+function giveUp(){
+  G.giveup=true;
+  G.scores[G.hole]={s:HOLE().par*2, gu:true};
+  sfx('giveup');
+  G.popup='ギブアップ'; G.popT=100;
+  var p=curPerson();
+  say('<b style="color:'+p.col+'">'+p.nm+'</b>「'+pick(GIVEUP_TALK)+'」');
+  G.state='after'; G.after=100;
+  G.afterNext=function(){ holeEnd(); };
+}
+
+/* ---------- 更新（60fps 固定ステップ） ---------- */
+function update(dt){
+  if(!G) return;
+  G.t++;
+  if(G.popT>0) G.popT--;
+  if(G.state==='aim'){
+    var rs=(G.club===PT_IX)?0.35:0.7;
+    if(K.L) G.aim-=rs*dt;
+    if(K.R) G.aim+=rs*dt;
+    if(K.U && !G.prevU) clubStep(-1);
+    if(K.D && !G.prevD) clubStep(1);
+  }else if(G.state==='power'){
+    G.gv+=G.gdir*PSPD*dt;
+    if(G.gv>=1){ G.gv=1; G.gdir=-1; }
+    if(G.gv<=0){ G.gv=0; G.gdir=1; }
+  }else if(G.state==='acc'){
+    G.gv-=ASPD*dt;
+    if(G.gv<IMP-ACCW*1.5){ G.accErr=-1.5; fire(); }        // 押しそびれ＝引っかけ（でも 打てる）
+  }else if(G.state==='fly'){
+    updateFly(dt);
+  }else if(G.state==='after'){
+    if(--G.after<=0){ var fn=G.afterNext; G.afterNext=null; if(fn) fn(); }
+  }
+  G.prevU=K.U; G.prevD=K.D;
+  updateCam();
+}
+function updateCam(){
+  if(!G.ball) return;
+  var b=G.ball, h=HOLES[G.hole], tx, ty, tz=1;
+  if(G.state==='fly'){ tx=b.x; ty=b.y-20; }
+  else if(G.club===PT_IX || (G.state==='after' && terr(b.x,b.y)==='green')){
+    var dc=dist(b.x,b.y,h.cup[0],h.cup[1]);
+    tz=clamp(110/Math.max(dc,1),2,5); tx=(b.x+h.cup[0])/2; ty=(b.y+h.cup[1])/2;
+    if(G.state==='fly'){ tz=G.cam.z; }
+  }else{
+    var c=CLUBS[G.club], reach=(c.carry||20)*lieF(G.lie,c);
+    tx=b.x+Math.cos(G.aim)*reach*0.45; ty=b.y+Math.sin(G.aim)*reach*0.45;
+  }
+  if(G.look && G.state==='aim'){ tx=h.w/2; ty=h.h/2; tz=Math.min(1,H/(h.h+20)); }
+  if(G.fly && G.state==='fly' && G.fly.putt){ tz=G.cam.z; tx=G.cam.x; ty=G.cam.y; }
+  G.cam.x+=(tx-G.cam.x)*0.12; G.cam.y+=(ty-G.cam.y)*0.12; G.cam.z+=(tz-G.cam.z)*0.12;
+}
+
+/* =========================================================================
+   描画
+   ========================================================================= */
+function rect(x,y,w,h,c){ cx.fillStyle=c; cx.fillRect(x,y,w,h); }
+function txt(s,x,y,c,sz,al){ cx.fillStyle=c; cx.font=(sz||9)+'px "MS Gothic",monospace'; cx.textAlign=al||'left'; cx.fillText(s,x,y); cx.textAlign='left'; }
+function txtS(s,x,y,c,sz,al){ txt(s,x+1,y+1,'#000',sz,al); txt(s,x,y,c,sz,al); }
+function w2s(x,y){ var z=G.cam.z; return [ (x-G.cam.x)*z+W/2, (y-G.cam.y)*z+H/2 ]; }
+function render(){
+  if(!G || G.state==='title'){ renderTitleBG(); return; }
+  var h=HOLE(), hc=HCV[G.hole], z=G.cam.z;
+  rect(0,0,W,H,'#1f4f2c');
+  if(hc){
+    var o=w2s(0,0);
+    try{ cx.drawImage(hc,Math.round(o[0]),Math.round(o[1]),Math.round(h.w*z),Math.round(h.h*z)); }catch(e){}
+  }
+  /* カップと 旗 */
+  var cp=w2s(h.cup[0],h.cup[1]), cs=Math.max(1,Math.round(z*0.9));
+  rect(cp[0]-cs,cp[1]-cs,cs*2,cs*2,'#10200f');
+  var ph=Math.round(8+z*3);
+  rect(cp[0],cp[1]-ph,1,ph,'#f0f0f0');
+  var wv=(G.t>>3)%2, fdir=G.wind.x>=0?1:-1;
+  cx.fillStyle='#ff3a3a'; cx.beginPath(); cx.moveTo(cp[0]+1,cp[1]-ph); cx.lineTo(cp[0]+1+fdir*(6+wv),cp[1]-ph+2+wv); cx.lineTo(cp[0]+1,cp[1]-ph+5); cx.closePath(); cx.fill();
+  /* ねらいの 線 */
+  var b=G.ball, bp=w2s(b.x,b.y);
+  if(G.state==='aim'||G.state==='power'||G.state==='acc'){
+    var c=CLUBS[G.club], reach=c.putter?G.putMax:c.carry*lieF(G.lie,c), i;
+    if(G.state!=='aim') reach*= (G.state==='power'?G.gv:G.power);
+    var n=Math.max(2,Math.floor(reach/(c.putter?1:6)));
+    for(i=1;i<=n;i++){
+      var dd=reach*i/n, q=w2s(b.x+Math.cos(G.aim)*dd,b.y+Math.sin(G.aim)*dd);
+      if(i%2===0) rect(Math.round(q[0]),Math.round(q[1]),1,1,'#ffffff');
+    }
+    var tp=w2s(b.x+Math.cos(G.aim)*reach,b.y+Math.sin(G.aim)*reach);
+    var blink=(G.t>>3)%2?'#fffb96':'#ff71ce';
+    rect(tp[0]-3,tp[1],7,1,blink); rect(tp[0],tp[1]-3,1,7,blink);
+    /* ゴルファー（打つ人の 色） */
+    var pp=curPerson(), gs=Math.max(1,Math.round(Math.min(z,3)/1.5));
+    var gx=Math.round(bp[0]-4*gs), gy=Math.round(bp[1]-3*gs);
+    rect(gx,gy,2*gs,1*gs,pp.cap); rect(gx,gy+gs,2*gs,2*gs,pp.col); rect(gx,gy+3*gs,2*gs,1*gs,'#2a2a3a');
+  }
+  /* ボール（影＋高さ） */
+  var bh=(G.ball.h||0)*Math.min(z,2), bs=Math.max(2,Math.round(z*0.7));
+  if(!G.holed||G.state==='fly'){
+    if(bh>0.5) rect(Math.round(bp[0])-1,Math.round(bp[1]),bs,Math.max(1,bs-1),'rgba(0,0,0,0.45)');
+    var big=bh>8?1:0;
+    rect(Math.round(bp[0])-1-big,Math.round(bp[1]-bh)-1-big,bs+big*2,bs+big*2,'#ffffff');
+  }
+  renderHUD();
+}
+function renderHUD(){
+  var h=HOLE(), b=G.ball, dc=dist(b.x,b.y,h.cup[0],h.cup[1]), pp=curPerson();
+  /* 上帯 */
+  rect(0,0,W,13,'rgba(13,6,33,0.72)');
+  txt('HOLE '+h.no+'  PAR'+h.par,4,10,'#fffb96',9);
+  txt((G.holed||G.giveup)?'':(G.strokes+1)+'打目',96,10,'#efe6ff',9);
+  txt(pp.call,166,10,pp.col,9,'center');
+  /* 風 */
+  var wx=W-58, wy=6, wl=Math.min(9,2+G.wind.s*1.3), wa=Math.atan2(G.wind.y,G.wind.x);
+  txt('風'+G.wind.s.toFixed(0)+'m',W-4,10,'#8ad0ff',9,'right');
+  cx.strokeStyle='#8ad0ff'; cx.lineWidth=1; cx.beginPath();
+  var x1=wx-Math.cos(wa)*wl, y1=wy+1-Math.sin(wa)*wl*0.6, x2=wx+Math.cos(wa)*wl, y2=wy+1+Math.sin(wa)*wl*0.6;
+  cx.moveTo(x1,y1); cx.lineTo(x2,y2); cx.stroke();
+  rect(Math.round(x2)-1,Math.round(y2)-1,3,3,'#8ad0ff');
+  /* 約束スコア（予算）表示 */
+  var pr=G.promises[G.hole];
+  if(pr){ var i; for(i=0;i<4;i++){ txtS(PEOPLE[i].nm.charAt(0)+pr[i],4+i*22,24,PEOPLE[i].col,8); } txtS('←約束',92,24,'#9a8ac0',7); }
+  /* ミニマップ（右上） */
+  var hc=HCV[G.hole];
+  if(hc && G.cam.z>=0.9){
+    var mh=64, ms=mh/h.h, mw=Math.round(h.w*ms), mx=W-mw-3, my=16;
+    rect(mx-1,my-1,mw+2,mh+2,'#000');
+    try{ cx.drawImage(hc,mx,my,mw,mh); }catch(e){}
+    rect(Math.round(mx+b.x*ms)-1,Math.round(my+b.y*ms)-1,2,2,(G.t>>3)%2?'#ffffff':'#ff71ce');
+    rect(Math.round(mx+h.cup[0]*ms),Math.round(my+h.cup[1]*ms),1,1,'#ff3a3a');
+  }
+  /* 下帯：クラブと ゲージ */
+  rect(0,H-30,W,30,'rgba(13,6,33,0.78)');
+  var c=CLUBS[G.club];
+  if(G.state==='aim'||G.state==='power'||G.state==='acc'){
+    txt(c.id,6,H-17,'#fffb96',12);
+    txt(c.nm,30,H-19,'#efe6ff',8);
+    txt(c.putter?('目安 '+G.putMax.toFixed(0)+'Y'):(Math.round(c.carry*lieF(G.lie,c))+'Y'),30,H-10,'#9a8ac0',8);
+    txt(G.club===PT_IX?('残り '+dc.toFixed(1)+'Y'):('残り '+Math.round(dc)+'Y  '+LIE_NM[G.lie]),6,H-3,'#7fd6a2',7);
+    drawGauge();
+  }else if(G.state==='fly'||G.state==='after'){
+    txt(G.holed?'カップイン':(G.giveup?'ギブアップ':('残り '+(dc<30?dc.toFixed(1):Math.round(dc))+'Y')),6,H-12,'#7fd6a2',9);
+    txt('スコア '+G.strokes+'打',W-6,H-12,'#fffb96',9,'right');
+  }
+  /* ポップアップ */
+  if(G.popT>0 && G.popup){
+    var a=Math.min(1,G.popT/20);
+    cx.save(); cx.globalAlpha=a;
+    rect(0,70,W,26,'rgba(13,6,33,0.6)');
+    txt(G.popup,W/2,88,(G.t>>2)%2?'#fffb96':'#ff71ce',15,'center');
+    cx.restore();
+  }
+  if(G.look && G.state==='aim') txtS('コース全体（Ｂで もどる）',W/2,H-36,'#fffb96',8,'center');
+  /* グリーンの 傾き（パターの時だけ）：ボールが 流れる 向き */
+  if(G.club===PT_IX && (G.state==='aim'||G.state==='power'||G.state==='acc')){
+    var sl=h.slope, sm=Math.sqrt(sl[0]*sl[0]+sl[1]*sl[1]), sa=Math.atan2(sl[1],sl[0]);
+    var ar=['→','↘','↓','↙','←','↖','↑','↗'][((Math.round(sa/(Math.PI/4))%8)+8)%8];
+    txtS('傾き '+ar+(sm>0.6?' 強め':' 弱め')+'（流れる 向き）',4,36,'#fffb96',8);
+  }
+}
+function drawGauge(){
+  var gx=92, gy=H-24, gw=220, gh=10, i;
+  rect(gx-1,gy-1,gw+2,gh+2,'#efe6ff');
+  rect(gx,gy,gw,gh,'#1a0b2e');
+  for(i=0;i<gw;i+=4){ var u=i/gw; rect(gx+i,gy+2,3,gh-4,u<0.5?'#2a6a5a':(u<0.85?'#6a6a2a':'#8a3a3a')); }
+  /* インパクトの 帯 */
+  var ix=gx+gw*IMP, iw=gw*ACCW;
+  rect(Math.round(ix-iw),gy,Math.round(iw*2),gh,'rgba(5,255,161,0.35)');
+  rect(Math.round(ix),gy-2,1,gh+4,'#05ffa1');
+  /* パターの 目安（ジャスト） */
+  if(G.club===PT_IX){
+    var h=HOLE(), dc=dist(G.ball.x,G.ball.y,h.cup[0],h.cup[1]), ju=clamp((dc+0.6)/G.putMax,0,1);
+    var jx=Math.round(gx+gw*ju);
+    rect(jx-2,gy-4,5,2,'#fffb96'); rect(jx-1,gy-2,3,1,'#fffb96');
+  }
+  if(G.state==='acc'||G.state==='aim'){ }
+  if(G.state==='acc'){ var px=Math.round(gx+gw*G.power); rect(px,gy-2,2,gh+4,'#fffb96'); }
+  if(G.state==='power'||G.state==='acc'){
+    var nx=Math.round(gx+gw*clamp(G.gv,-0.1,1));
+    rect(nx-1,gy-3,3,gh+6,'#ffffff');
+  }
+  var lab=G.state==='aim'?'Ａ：スタート':(G.state==='power'?'Ａ：パワー！':'Ａ：緑の線で インパクト！');
+  txt(lab,gx+gw,H-3,(G.state==='aim')?'#9a8ac0':((G.t>>3)%2?'#fffb96':'#ff71ce'),7,'right');
+}
+function renderTitleBG(){
+  var g=cx.createLinearGradient?cx.createLinearGradient(0,0,0,H):null;
+  if(g){ g.addColorStop(0,'#3a8ae0'); g.addColorStop(1,'#cfeeff'); cx.fillStyle=g; } else cx.fillStyle='#3a8ae0';
+  cx.fillRect(0,0,W,H);
+  rect(0,120,W,80,'#4aa64a');
+  var i; for(i=0;i<W;i+=8) rect(i,120+((i>>3)%2)*2,6,2,'#3e963e');
+  rect(150,90,1,32,'#f0f0f0'); rect(151,90,8,5,'#ff3a3a');
+  txtS('木曜日の 約束ゴルフ',W/2,60,'#fffb96',16,'center');
+}
+
+/* =========================================================================
+   画面遷移（説明・約束宣言・ホール結果・反省会）
+   ========================================================================= */
+function veil(html,go){ el('vin').innerHTML=html; el('veil').classList.remove('hide'); VEIL_ON=true; VEIL_GO=go||null; }
+function hideVeil(){ el('veil').classList.add('hide'); VEIL_ON=false; VEIL_GO=null; }
+function title(){
+  var h='';
+  h+='<p style="text-align:center;color:#01cdfe;font-size:12px;letter-spacing:4px;margin-bottom:-2px">木 曜 日 の</p>';
+  h+='<h2>約 束 ゴ ル フ</h2>';
+  h+='<p style="text-align:center;color:#b967ff;font-size:10px;letter-spacing:2px;margin-top:-4px">ＴＨＵＲＳＤＡＹ　ＰＲＯＭＩＳＥ　ＧＯＬＦ</p>';
+  h+='<p style="text-align:center;color:#8a7ab0;font-size:11px">木曜の野望 ─ OHMAMA SOFT</p>';
+  h+='<p>架空の「遠州からっ風カントリー倶楽部」3ホール。約束戦士4人──佐藤さん・岩田君・高林君・ミヤカワくん──が、1つの ボールを <b>1打ずつ 交代</b>で 打つ。</p>';
+  h+='<p>ホールの 前に 4人が <b>約束スコア（予算）</b>を 宣言。守れたか どうかは……最後の <b>反省会</b>で。</p>';
+  h+='<p style="color:#7fd6a2">◆ ▲▼ クラブ　◀▶ ねらい<br>'
+    +'◆ Ａ で ゲージ スタート → もう一度 Ａ で <b>パワー</b> → 戻ってきた 針が <b>緑の線</b>に 来たら Ａ（方向）<br>'
+    +'◆ 池・OBは 1打罰で 近くから 打ち直し。グリーンでは パター（黄色い▼が ちょうどの 強さ）<br>'
+    +'◆ カップの 近くは <b>OK（お先に どうぞ）</b>で 自動 カップイン<br>'
+    +'◆ ゲームオーバー なし。パーの 2倍で ギブアップ（拾って 次へ）<br>'
+    +'◆ Ｂ：コース全体を 見る／ゲージ中は やり直し</p>';
+  h+='<p style="color:#9a8ac0;font-size:11px">キーボード：矢印キー　Z・スペース・Enter＝Ａ　X＝Ｂ</p>';
+  h+='<button class="big" id="st">ス タ ー ト</button>';
+  veil(h,startGame);
+  el('st').onclick=function(){ initAudio(); startGame(); };
+}
+function startGame(){
+  initAudio();
+  G=newGame();
+  bgmStart('nodoka');
+  startHole();
+}
+function promiseScreen(){
+  var h=HOLE(), pr=G.promises[G.hole], i, s='';
+  G.state='intro';
+  s+='<h2>HOLE '+h.no+'　PAR '+h.par+'</h2>';
+  s+='<p style="text-align:center;color:#fffb96;margin-top:-6px">'+h.nm+'（'+Math.round(dist(h.tee[0],h.tee[1],h.cup[0],h.cup[1]))+'Y）</p>';
+  s+='<p>'+h.intro+'　風は '+G.wind.s.toFixed(0)+'m。</p>';
+  s+='<p style="color:#01cdfe;text-align:center;letter-spacing:2px;margin-bottom:2px">── 約束スコア（予算）の 宣言 ──</p>';
+  s+='<table>';
+  for(i=0;i<4;i++){
+    s+='<tr><td style="color:'+PEOPLE[i].col+';white-space:nowrap">'+PEOPLE[i].nm+'</td><td class="n">'+pr[i]+'打</td>'
+      +'<td class="say">「'+pick(PROMISE_TALK[i])+'」</td></tr>';
+  }
+  s+='</table>';
+  s+='<p class="sp">'+h.cad+'</p>';
+  s+='<p style="color:#9a8ac0;font-size:11px">打順：'+curPerson().call+' から</p>';
+  s+='<button class="big" id="go">ティーオフ</button>';
+  function go(){ initAudio(); hideVeil(); prepShot(); }
+  veil(s,go);
+  el('go').onclick=go;
+}
+function scoreName(d,gu){
+  if(gu) return 'ギブアップ（拾って 次へ）';
+  if(d<=-3) return 'アルバトロス';
+  return {'-2':'イーグル','-1':'バーディー','0':'パー','1':'ボギー','2':'ダブルボギー','3':'トリプルボギー'}[String(d)]||('+'+d);
+}
+function holeEnd(){
+  var h=HOLE(), sc=G.scores[G.hole], pr=G.promises[G.hole], i, s='';
+  G.state='holeend';
+  s+='<h2>HOLE '+h.no+'　結果</h2>';
+  s+='<div class="rank">'+sc.s+'打</div>';
+  s+='<p style="text-align:center;color:#05ffa1;margin-top:-6px">'+scoreName(sc.s-h.par,sc.gu)+'</p>';
+  s+='<table><tr><th>名前</th><th>約束</th><th></th><th>ひとこと</th></tr>';
+  for(i=0;i<4;i++){
+    var ok=(!sc.gu && sc.s<=pr[i]);
+    s+='<tr><td style="color:'+PEOPLE[i].col+';white-space:nowrap">'+PEOPLE[i].nm+'</td><td class="n">'+pr[i]+'</td>'
+      +'<td class="'+(ok?'ok':'ng')+'">'+(ok?'達成':'未達')+'</td>'
+      +'<td class="say">「'+pick(ok?PRAISE[i]:SORRY[i])+'」</td></tr>';
+  }
+  s+='</table>';
+  var last=(G.hole>=HOLES.length-1);
+  s+='<button class="big" id="nx">'+(last?'反 省 会 へ':'次の ホールへ')+'</button>';
+  function go(){ initAudio(); hideVeil(); if(last) finalScreen(); else { G.hole++; startHole(); } }
+  veil(s,go);
+  el('nx').onclick=go;
+}
+function finalScreen(){
+  var i, j, s='', tot=0, par=0, ach=[0,0,0,0];
+  G.state='final';
+  bgmSetStyle('hansei');
+  for(j=0;j<HOLES.length;j++){ tot+=G.scores[j].s; par+=HOLES[j].par;
+    for(i=0;i<4;i++) if(!G.scores[j].gu && G.scores[j].s<=G.promises[j][i]) ach[i]++; }
+  var d=tot-par, rank, mes;
+  if(d<=0){ rank='予 算 超 過 達 成'; mes='パー以下！ 来期の 予算、上方修正 しちゃう？'; }
+  else if(d<=3){ rank='ほ ぼ 予 算 ど お り'; mes='経営で いえば 優良企業だに。'; }
+  else if(d<=7){ rank='来 期 に 期 待'; mes='数字は ともかく、4人で 回った 中身は 黒字だら。'; }
+  else { rank='伸 び し ろ 大'; mes='赤字の 年も ある。そこから 立て直すのが 経営者だに。'; }
+  s+='<h2>反 省 会</h2>';
+  s+='<p style="text-align:center;color:#b967ff;font-size:11px;margin-top:-6px">── こっちが 本番 ──</p>';
+  s+='<div class="rank">'+tot+'打（'+(d>0?'+':'')+d+'）</div>';
+  s+='<p style="text-align:center;color:#fffb96">'+rank+'</p>';
+  s+='<table><tr><th>ホール</th><th>PAR</th><th>スコア</th><th>約束（佐/岩/高/ミ）</th></tr>';
+  for(j=0;j<HOLES.length;j++){
+    var sc=G.scores[j];
+    s+='<tr><td>'+HOLES[j].no+'</td><td class="n">'+HOLES[j].par+'</td><td class="n">'+sc.s+(sc.gu?'(拾)':'')+'</td><td>'+G.promises[j].join(' / ')+'</td></tr>';
+  }
+  s+='<tr><td>合計</td><td class="n">'+par+'</td><td class="n">'+tot+'</td><td>罰打 '+G.pen+'・OK '+G.okCount+'回</td></tr></table>';
+  s+='<table><tr><th>名前</th><th>打った数</th><th>ナイス</th><th>約束 達成</th></tr>';
+  for(i=0;i<4;i++){
+    s+='<tr><td style="color:'+PEOPLE[i].col+'">'+PEOPLE[i].call+'</td><td class="n">'+G.shotsBy[i]+'</td><td class="n">'+G.niceBy[i]+'</td><td class="n">'+ach[i]+' / '+HOLES.length+'</td></tr>';
+  }
+  s+='</table>';
+  s+='<p>'+mes+'</p>';
+  s+='<p class="say">佐藤「スコアの 反省は 5分で おしまい。あとは 来週の 段取りの 話だに」<br>'
+    +'岩田「予算は 外しても、4人で 回ると 1打が 軽いじゃん」<br>'
+    +'高林「ほんとは 練習より こっちが 楽しみだったずら。……あ、これ 経費で 落ちる？」<br>'
+    +'ミヤカワ「約束は 守れん 日も ある。でも 木曜に 集まる 約束だけは、ずっと 守っとるだに」</p>';
+  s+='<p class="sp">スポンジマン「反省会の お店、予約しといたよ。……来週の 木曜で」</p>';
+  s+='<p style="text-align:center;color:#fffb96;margin-top:10px">— 木曜日の約束ゴルフ・完 —</p>';
+  s+='<button class="big" id="ag">もう 1ラウンド</button>';
+  G.result={tot:tot, par:par, ach:ach, gu:G.scores.filter(function(x){return x.gu;}).length};
+  function go(){ initAudio(); hideVeil(); startGame(); }
+  veil(s,go);
+  el('ag').onclick=go;
+}
+
+/* =========================================================================
+   入力の 結線
+   ========================================================================= */
+function bindPad(){
+  /* ── 十字キー：親指を 置いたまま 滑らせても 効く ── */
+  var dp=el('dpad'), arms={U:dp.querySelector('.u'),D:dp.querySelector('.d'),L:dp.querySelector('.l'),R:dp.querySelector('.r')};
+  var dpId=null;
+  function dpSet(e){
+    var r=dp.getBoundingClientRect();
+    var dx=(e.clientX-(r.left+r.width/2))/(r.width/2), dy=(e.clientY-(r.top+r.height/2))/(r.height/2);
+    var dead=0.28;
+    K.L=dx<-dead?1:0; K.R=dx>dead?1:0; K.U=dy<-dead?1:0; K.D=dy>dead?1:0;
+    for(var k in arms) arms[k].classList.toggle('on',!!K[k]);
+  }
+  function dpClear(){ K.L=K.R=K.U=K.D=0; dpId=null; for(var k in arms) arms[k].classList.remove('on'); }
+  dp.addEventListener('pointerdown',function(e){
+    e.preventDefault(); initAudio(); dpId=e.pointerId;
+    try{ dp.setPointerCapture(e.pointerId); }catch(x){}
+    dpSet(e);
+  });
+  dp.addEventListener('pointermove',function(e){ if(e.pointerId===dpId){ e.preventDefault(); dpSet(e); } });
+  dp.addEventListener('pointerup',function(e){ if(e.pointerId===dpId) dpClear(); });
+  dp.addEventListener('pointercancel',function(e){ if(e.pointerId===dpId) dpClear(); });
+  dp.addEventListener('lostpointercapture',function(e){ if(e.pointerId===dpId) dpClear(); });
+  /* ── Ａ・Ｂボタン（押した瞬間に 反応） ── */
+  var bs=document.querySelectorAll('#ab .btn'), i;
+  for(i=0;i<bs.length;i++){
+    (function(b){
+      var k=b.getAttribute('data-k');
+      function on(e){ e.preventDefault(); initAudio(); b.classList.add('on');
+        try{ b.setPointerCapture(e.pointerId); }catch(x){}
+        if(k==='A') pressA(); else pressB(); }
+      function off(e){ if(e) e.preventDefault(); b.classList.remove('on'); }
+      b.addEventListener('pointerdown',on);
+      b.addEventListener('pointerup',off);
+      b.addEventListener('pointercancel',off);
+      b.addEventListener('lostpointercapture',function(){ b.classList.remove('on'); });
+    })(bs[i]);
+  }
+  /* ── スクロール・タップ拡大の 完全防止（説明画面の スクロールだけ 許可） ── */
+  function inVeil(t){ return t && t.closest && t.closest('#vin'); }
+  document.addEventListener('touchmove',function(e){ if(!inVeil(e.target)) e.preventDefault(); },{passive:false});
+  document.addEventListener('touchstart',function(e){ if(e.touches.length>1 && !inVeil(e.target)) e.preventDefault(); },{passive:false});
+  ['#ctrl','#g','#msg'].forEach(function(sel){
+    var n=document.querySelector(sel);
+    if(n) n.addEventListener('touchend',function(e){ e.preventDefault(); },{passive:false});   // iOSの ダブルタップ拡大を 封じる
+  });
+  document.addEventListener('contextmenu',function(e){ if(!inVeil(e.target)) e.preventDefault(); });
+  var map={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D'};
+  document.addEventListener('keydown',function(e){
+    var c=e.code;
+    if(c==='KeyZ'||c==='Space'||c==='Enter'||c==='NumpadEnter'){ e.preventDefault(); if(!e.repeat){ initAudio(); pressA(); } return; }
+    if(c==='KeyX'){ e.preventDefault(); if(!e.repeat) pressB(); return; }
+    var k=map[c]; if(!k) return; e.preventDefault(); initAudio(); K[k]=1;
+  });
+  document.addEventListener('keyup',function(e){ var k=map[e.code]; if(!k) return; e.preventDefault(); K[k]=0; });
+  window.addEventListener('blur',function(){ K.L=K.R=K.U=K.D=0; });
+  document.addEventListener('dblclick',function(e){ e.preventDefault(); });
+  document.addEventListener('gesturestart',function(e){ e.preventDefault(); });
+}
+
+/* =========================================================================
+   ループ（60fps固定ステップ）
+   ========================================================================= */
+var lastTs=0, accT=0, STEP=1/60;
+function frame(ts){
+  if(!lastTs) lastTs=ts;
+  var dt=(ts-lastTs)/1000; lastTs=ts;
+  if(dt>0.1) dt=0.1;
+  accT+=dt;
+  while(accT>=STEP){ if(G) update(STEP); accT-=STEP; }
+  render();
+  requestAnimationFrame(frame);
+}
+
+bindPad();
+G=newGame();
+title();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
