@@ -134,9 +134,11 @@ var CLUBS=[
   {id:'9I', nm:'9番アイアン',  carry:125, spread:0.65},
   {id:'PW', nm:'ピッチング',   carry:100, spread:0.60},
   {id:'SW', nm:'サンド',       carry:72,  spread:0.60, sand:true},
-  {id:'PT', nm:'パター',       carry:0,   spread:0.50, putter:true}
+  {id:'PT', nm:'パター',       carry:0,   spread:0.50, putter:true},
+  /* 高林君 専用（高林君の 番だけ ▲▼ に 出る。グリーン上は 出ない） */
+  {id:'Ks', nm:'約束のKsドライバー', hud:'約束のKs', carry:262, spread:0.50, ks:true}
 ];
-var PT_IX=7;
+var PT_IX=7, KS_IX=8, KS_WHO=2;   /* KS_WHO＝PEOPLE の 高林 */
 var LIE_NM={tee:'ティー', fairway:'フェアウェイ', rough:'ラフ', bunker:'バンカー', green:'グリーン', water:'池', ob:'OB'};
 function lieF(lie,club){
   if(club.putter) return 1;
@@ -491,6 +493,10 @@ var SHOT_TALK={
   cup:['カップイン！ 検収 完了だに','入った！ 今の 1打、決算書に 載せたいら','チャリーン。……入金の 音も これくらい 気持ちいいと いいに'],
   chip:['チップイン！！ 飛び込み 受注 みたいな もんだら！']
 };
+/* 約束のKsドライバー（高林君 専用）：見積もりの 上振れ ネタ。人を 下げず 自虐で 着地 */
+var KS_SEL=['<b style="color:#c86aff">高林</b>「出すに、約束のKsドライバー！」','<b style="color:#ffd700">スポンジマン</b>「高林さん 専用だに。金色に 光っとるら」'];
+var KS_GOOD=['見積もりより 飛んだじゃん！','約束より 上振れだに！ たまには あるずら','安全率 込みでも この飛び。いい クラブだに'];
+var KS_MISS=['見積もりが 甘かったずら。……クラブの せいじゃ ないわ','約束の クラブでも、腕までは 約束できんかったに'];
 var OWNER_OK=['いいよ いいよ、OKだに。お先に どうぞ','そこは OK！ 反省会の 時間が 大事だで','OK、OK。……社長同士の 武士の 情けだら'];
 var GIVEUP_TALK=['上限 到達。拾って 次 いくに。……損切りの 早さも 経営者の 腕だら','パーの 2倍で 打ち止め。……撤退ラインを 決めとくのは 大事だに'];
 
@@ -531,6 +537,7 @@ function startHole(){
 function allowedClubs(lie){
   var r=[], i;
   if(lie==='green') return [PT_IX];
+  if(G && G.turn%4===KS_WHO) r.push(KS_IX);   /* 高林君の 番だけ */
   for(i=0;i<PT_IX;i++){ if(i===0 && lie!=='tee') continue; r.push(i); }
   return r;
 }
@@ -576,14 +583,18 @@ function prepShot(){
     var need=dist(b.x,b.y,tg.x,tg.y);
     if(tg.cup) need=Math.max(10,need-6);
     G.club=chooseClub(need);
+    /* 高林君の ティーショット：ドライバー／ウッドの 場面なら 約束のKsドライバーを 自動で 出す */
+    if(G.turn%4===KS_WHO && G.lie==='tee' && (G.club===0||G.club===1)) G.club=KS_IX;
     G.aim=Math.atan2(tg.y-b.y,tg.x-b.x);
     if(BGMst && BGMst.style!=='nodoka') bgmSetStyle('nodoka');
   }
   G.state='aim'; G.look=false; G.gv=0;
   var p=curPerson();
-  say('<b style="color:'+p.col+'">'+p.call+'</b>の 番（'+(G.strokes+1)+'打目）　'+(G.lie==='green'?'パターで 残り '+dc.toFixed(1)+'Y':'残り '+Math.round(dc)+'Y・'+LIE_NM[G.lie])+
-      '<br><span style="color:#9a8ac0;font-size:11px">▲▼ クラブ　◀▶ ねらい　Ａ で ゲージ</span>');
+  G.head='<b style="color:'+p.col+'">'+p.call+'</b>の 番（'+(G.strokes+1)+'打目）　'+(G.lie==='green'?'パターで 残り '+dc.toFixed(1)+'Y':'残り '+Math.round(dc)+'Y・'+LIE_NM[G.lie]);
+  if(G.club===KS_IX) ksSay(); else say(G.head+'<br><span style="color:#9a8ac0;font-size:11px">▲▼ クラブ　◀▶ ねらい　Ａ で ゲージ</span>');
 }
+/* Ksドライバーを 構えた時の ひとこと（1行目の 打順表示は 残す） */
+function ksSay(){ say(G.head+'<br><span style="font-size:11px">'+pick(KS_SEL)+'</span>'); }
 
 /* ---------- 入力 ---------- */
 var VEIL_ON=false, VEIL_GO=null;
@@ -604,7 +615,11 @@ function clubStep(d){
   var cl=allowedClubs(G.lie), ix=cl.indexOf(G.club);
   if(ix<0) ix=0;
   ix=clamp(ix+d,0,cl.length-1);
-  if(cl[ix]!==G.club){ G.club=cl[ix]; sfx('sel'); }
+  if(cl[ix]!==G.club){
+    var was=G.club; G.club=cl[ix]; sfx('sel');
+    if(G.club===KS_IX) ksSay();
+    else if(was===KS_IX && G.head) say(G.head+'<br><span style="color:#9a8ac0;font-size:11px">▲▼ クラブ　◀▶ ねらい　Ａ で ゲージ</span>');
+  }
 }
 
 /* ---------- ショット ---------- */
@@ -622,8 +637,9 @@ function fire(){
     sfx('putt');
   }else{
     var lf=lieF(G.lie,club);
-    carry=club.carry*p*lf*(1-0.1*Math.max(0,Math.abs(e)-1));
+    carry=club.carry*p*lf*(1-(club.ks?0.05:0.1)*Math.max(0,Math.abs(e)-1));
     var scat=(G.lie==='rough'?0.05:(G.lie==='bunker'?0.07:0.03));
+    if(club.ks) scat*=0.5;   /* 約束のKs：芯が 広い（曲がり 半分） */
     ang=G.aim+e*0.13*club.spread+(Math.random()-0.5)*2*scat;
     var drift=carry/100*1.6;
     var lx=b.x+Math.cos(ang)*carry+G.wind.x*drift, ly=b.y+Math.sin(ang)*carry+G.wind.y*drift;
@@ -632,11 +648,11 @@ function fire(){
     roll=carry*rf;
     var rdx=lx-b.x, rdy=ly-b.y, rl=Math.sqrt(rdx*rdx+rdy*rdy)||1;
     ex=lx+rdx/rl*roll; ey=ly+rdy/rl*roll;
-    flight={sx:b.x, sy:b.y, lx:lx, ly:ly, ex:ex, ey:ey, carry:carry, t:0, ft:0.7+carry/260, rt:roll>0.5?0.35+roll/60:0, putt:false};
+    flight={sx:b.x, sy:b.y, lx:lx, ly:ly, ex:ex, ey:ey, carry:carry, t:0, ft:0.7+carry/260, rt:roll>0.5?0.35+roll/60:0, putt:false, ks:!!club.ks, trail:[]};
     sfx(G.lie==='bunker'?'sand':'shot');
   }
   G.fly=flight; G.state='fly';
-  G.nice=(!club.putter && Math.abs(e)<0.35 && p>0.6);
+  G.nice=(!club.putter && Math.abs(e)<(club.ks?0.5:0.35) && p>0.6);
 }
 /* 池・OBから 近くに 戻す（飛んできた 線を さかのぼって 安全な 所） */
 function dropNear(sx,sy,ex,ey){
@@ -660,7 +676,9 @@ function passCup(ax,ay,bx,by){
 }
 function updateFly(dt){
   var f=G.fly; f.t+=dt;
-  if(!f.putt && f.t<f.ft){ var u=f.t/f.ft; G.ball.x=f.sx+(f.lx-f.sx)*u; G.ball.y=f.sy+(f.ly-f.sy)*u; G.ball.h=Math.sin(u*Math.PI)*Math.min(26,f.carry*0.13); return; }
+  if(!f.putt && f.t<f.ft){ var u=f.t/f.ft; G.ball.x=f.sx+(f.lx-f.sx)*u; G.ball.y=f.sy+(f.ly-f.sy)*u; G.ball.h=Math.sin(u*Math.PI)*Math.min(26,f.carry*0.13);
+    if(f.ks){ f.trail.push([G.ball.x,G.ball.y,G.ball.h]); if(f.trail.length>40) f.trail.shift(); }
+    return; }
   G.ball.h=0;
   if(!f.landed){
     f.landed=true;
@@ -694,7 +712,7 @@ function penalty(kind,sx,sy,x,y){
   sfx(kind==='water'?'water':'ob');
   G.popup=(kind==='water'?'池ポチャ！ +1打':'O B ！ +1打'); G.popT=90;
   G.ball.x=d.x; G.ball.y=d.y; G.ball.h=0;
-  reaction(pick(SHOT_TALK[kind]));
+  reaction(G.fly&&G.fly.ks ? pick(KS_MISS)+'（1打罰）' : pick(SHOT_TALK[kind]));
 }
 function settle(){
   var h=HOLE(), b=G.ball, t=terr(b.x,b.y), dc=dist(b.x,b.y,h.cup[0],h.cup[1]);
@@ -706,6 +724,10 @@ function settle(){
   else if(t==='rough') k='rough';
   else k=G.nice?'nice':'fair';
   if(G.nice && (t==='fairway'||t==='green')) G.niceBy[G.turn%4]++;
+  if(G.fly.ks){
+    if(G.nice && (t==='fairway'||t==='green')){ reaction(pick(KS_GOOD)); return; }
+    if(t==='rough'||t==='bunker'){ reaction(pick(KS_MISS)); return; }
+  }
   reaction(pick(SHOT_TALK[k]));
 }
 /* OK（お先に どうぞ）：今の 打順の 人が 沈めた ことに する */
@@ -836,6 +858,15 @@ function render(){
     var gx=Math.round(bp[0]-4*gs), gy=Math.round(bp[1]-3*gs);
     rect(gx,gy,2*gs,1*gs,pp.cap); rect(gx,gy+gs,2*gs,2*gs,pp.col); rect(gx,gy+3*gs,2*gs,1*gs,'#2a2a3a');
   }
+  /* 約束のKs：金色の キラキラ 軌跡 */
+  if(G.state==='fly' && G.fly && G.fly.ks && G.fly.trail){
+    var tr=G.fly.trail, ti, zz=Math.min(z,2);
+    for(ti=0;ti<tr.length;ti+=2){
+      var tq=w2s(tr[ti][0],tr[ti][1]), ty=Math.round(tq[1]-tr[ti][2]*zz), tx=Math.round(tq[0]);
+      rect(tx,ty,1,1,(ti+(G.t>>2))%4<2?'#ffd700':'#fff6b0');
+      if(hash(ti,G.t>>2)<0.3){ rect(tx-1,ty,3,1,'#fffbe0'); rect(tx,ty-1,1,3,'#fffbe0'); }
+    }
+  }
   /* ボール（影＋高さ） */
   var bh=(G.ball.h||0)*Math.min(z,2), bs=Math.max(2,Math.round(z*0.7));
   if(!G.holed||G.state==='fly'){
@@ -875,8 +906,8 @@ function renderHUD(){
   rect(0,H-30,W,30,'rgba(13,6,33,0.78)');
   var c=CLUBS[G.club];
   if(G.state==='aim'||G.state==='power'||G.state==='acc'){
-    txt(c.id,6,H-17,'#fffb96',12);
-    txt(c.nm,30,H-19,'#efe6ff',8);
+    if(c.ks){ txt(c.id,6,H-17,(G.t>>3)%2?'#ffd700':'#fff3a0',12); txt(c.hud,30,H-19,'#ffd700',8); }
+    else { txt(c.id,6,H-17,'#fffb96',12); txt(c.nm,30,H-19,'#efe6ff',8); }
     txt(c.putter?('目安 '+G.putMax.toFixed(0)+'Y'):(Math.round(c.carry*lieF(G.lie,c))+'Y'),30,H-10,'#9a8ac0',8);
     txt(G.club===PT_IX?('残り '+dc.toFixed(1)+'Y'):('残り '+Math.round(dc)+'Y  '+LIE_NM[G.lie]),6,H-3,'#7fd6a2',7);
     drawGauge();
