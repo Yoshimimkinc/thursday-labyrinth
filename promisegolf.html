@@ -94,7 +94,8 @@ body{display:flex;justify-content:center;}
 /* =========================================================================
    木曜日の約束ゴルフ — 木曜の野望（プロト）
    OHMAMA SOFT / 木曜日の迷宮 番外。単一HTML・バニラJS・依存なし。
-   真上から見下ろす ドット絵ゴルフ（オリジナル）。架空の「遠州からっ風カントリー倶楽部」3ホール。
+   真上から見下ろす ドット絵ゴルフ（オリジナル）。架空の 2コース×3ホール：
+   「峡ヒルズカントリー倶楽部」（今週＝仕事を さぼって 山の 丘の上へ・トラブル付き）／「遠州からっ風カントリー倶楽部」
    -------------------------------------------------------------------------
    ・約束戦士4人が 1つのボールを 1打ずつ 交代で 打つ（操作は 1人／回し遊びもOK）
    ・ホールの前に 4人が「約束スコア（予算）」を 宣言 → 達成で ほめる／未達で 反省のひとこと
@@ -139,19 +140,23 @@ var CLUBS=[
   {id:'Ks', nm:'約束のKsドライバー', hud:'約束のKs', carry:262, spread:0.50, ks:true}
 ];
 var PT_IX=7, KS_IX=8, KS_WHO=2;   /* KS_WHO＝PEOPLE の 高林 */
-var LIE_NM={tee:'ティー', fairway:'フェアウェイ', rough:'ラフ', bunker:'バンカー', green:'グリーン', water:'池', ob:'OB'};
+var LIE_NM={tee:'ティー', fairway:'フェアウェイ', rough:'ラフ', bunker:'バンカー', green:'グリーン', water:'池', ob:'OB', shop:'茶店'};
 function lieF(lie,club){
   if(club.putter) return 1;
-  if(lie==='rough') return 0.80;
-  if(lie==='bunker') return club.sand?0.9:0.55;
-  return 1;
+  var f=1;
+  if(lie==='rough') f=0.80;
+  else if(lie==='bunker') f=club.sand?0.9:0.55;
+  /* 打ち下ろし（ティーショットだけ）：キャリーが のびる。おすすめクラブ・ねらい線にも 自動で 反映 */
+  if(lie==='tee' && G && HOLES[G.hole] && HOLES[G.hole].elev) f*=HOLES[G.hole].elev;
+  return f;
 }
+function elevTxt(){ var h=HOLES[G.hole]; return (h.elev && G.lie==='tee')?('打ち下ろし +'+Math.round((h.elev-1)*100)+'%'):''; }
 
 /* ---------- コース（架空：遠州からっ風カントリー倶楽部） ----------
    座標＝ヤード（1ヤード＝1ドット）。x 右、y 下。ティーが 下、グリーンが 上。
    path：コースの 中心線　fw：フェアウェイ 半幅　cw：OB杭までの 半幅
    shapes：池（円 c,r／四角 rect）・バンカー　gr：グリーン [x,y,半径]　slope：グリーンの 傾き */
-var HOLES=[
+var HOLES_ENSHU=[
   {no:1, par:3, nm:'茶畑の 池越え', w:240, h:250,
    tee:[120,218], cup:[118,47], gr:[120,48,12],
    path:[[120,230],[120,30]], fw:15, cw:60,
@@ -172,10 +177,47 @@ var HOLES=[
    path:[[120,612],[108,400],[140,212],[122,36]], fw:15, cw:46,
    shapes:[{t:'water',rect:[0,292,240,12]},{t:'bunker',c:[84,392],r:9},{t:'bunker',c:[162,216],r:8},
            {t:'water',c:[88,98],r:15},{t:'bunker',c:[143,40],r:6},{t:'bunker',c:[101,30],r:6}],
-   wind:[1,5], windDir:null, slope:[0.5,-0.5],
+   wind:[1,5], windDir:null, slope:[0.5,-0.5], deco:'mikan',
    intro:'最後は ロング。途中に 小川、グリーン左に 池。みかん山を 見ながら 3打で 乗せりん。',
    cad:'スポンジマン「小川は 飛び越えるだけ。……在庫の 山も そうやって 越えてきたら？」'}
 ];
+
+/* ---------- コース２（架空：峡ヒルズカントリー倶楽部）----------
+   山梨の 丘の上の コースが ヒント（実在コースの 再現では ない・レイアウトは 創作）。
+   ひろい フェアウェイ／ゆるい 打ち下ろし（elev＝ティーショットの キャリー倍率）／
+   ティー前の 池・グリーン前の 池／左に 傾いた フェアウェイ（kick＝転がりが 流れる 向き）。
+   far:'vine'＝OBの 奥は ぶどう棚　trees:'peach'＝林に 桃の木　shop＝茶店（打ち込むと 1打罰） */
+var HOLES_KAI=[
+  {no:1, par:4, nm:'富士見の ひろびろ 打ち下ろし', w:240, h:400,
+   tee:[120,370], cup:[120,52], gr:[120,54,14],
+   path:[[120,382],[120,36]], fw:26, cw:72, elev:1.08,
+   shapes:[{t:'bunker',c:[84,170],r:8},{t:'bunker',c:[157,112],r:7},{t:'bunker',c:[99,58],r:5}],
+   wind:[1,3], windDir:null, slope:[0.3,0.2], far:'vine', trees:'peach', shade:'down',
+   intro:'まっすぐ ひろい 打ち下ろし（ティーショット +8%）。正面に 富士山が どーんと 見えるに。',
+   cad:'スポンジマン「会社には『山梨に 視察』って 言っといたよ。……何の 視察かは 聞かれんかった」'},
+  {no:2, par:3, nm:'ティー前の 池と うねりグリーン', w:240, h:230,
+   tee:[120,202], cup:[123,57], gr:[120,60,17],
+   path:[[120,214],[120,40]], fw:16, cw:60, elev:1.05,
+   shapes:[{t:'water',c:[120,170],r:14},{t:'bunker',c:[98,48],r:5},{t:'bunker',c:[143,74],r:5}],
+   wind:[1,4], windDir:null, slope:[0.45,0.25], far:'vine', trees:'peach', shade:'down',
+   intro:'ティーの 目の前に 池。でも 越えたら 大きな グリーン。うねりが 強いで パターは 慎重に。',
+   cad:'スポンジマン「池は ティーの 前だけ。……会社の 問題も、目の前の だけ 見とけば いいら？」'},
+  {no:3, par:5, nm:'ぶどう棚の 右ドッグレッグ', w:240, h:570,
+   tee:[80,540], cup:[160,56], gr:[160,58,12],
+   path:[[80,552],[80,300],[150,170],[160,40]], fw:15, cw:44, kick:[-0.35,0],
+   shapes:[{t:'shop',rect:[102,300,24,18]},{t:'bunker',c:[54,288],r:9},{t:'bunker',c:[128,196],r:7},
+           {t:'water',c:[158,93],r:12},{t:'bunker',c:[178,46],r:6},{t:'bunker',c:[140,46],r:5}],
+   wind:[3,6], windDir:[0.6,-0.3], slope:[-0.6,0.4], far:'vine', trees:'peach', shade:'left',
+   intro:'右に 曲がる ロング。フェアウェイは 左に 傾いとる。グリーン手前に 池、角には 茶店。',
+   cad:'スポンジマン「角の 茶店は ショートカット 禁止。……のれんは くぐる もんで、球は くぐらせん」'}
+];
+var COURSES=[
+  {nm:'遠州からっ風カントリー倶楽部', sub:'茶畑と からっ風の 3ホール', holes:HOLES_ENSHU},
+  {nm:'峡ヒルズカントリー倶楽部', sub:'山の 丘の上。富士山と 南アルプスを 見ながら 3ホール', holes:HOLES_KAI, kai:true}
+];
+var COURSE=1;   /* 今週の コース＝峡ヒルズ（タイトルで ▲▼ 切替） */
+var HOLES=COURSES[COURSE].holes;
+function KAI(){ return !!COURSES[COURSE].kai; }
 
 /* ---------- コース形状の 計算 ---------- */
 function segDist(px,py,ax,ay,bx,by){
@@ -238,13 +280,19 @@ function makeHoleCanvas(hi){
     fw1:hexRGB('#6cc04a'), fw2:hexRGB('#61b343'),
     gr1:hexRGB('#8ee060'), gr2:hexRGB('#84d658'), fringe:hexRGB('#74c850'),
     sand:hexRGB('#ead99c'), sand2:hexRGB('#d8c482'),
-    water:hexRGB('#2f6fd0'), water2:hexRGB('#5a9af0'), tee:hexRGB('#7ccc56')
+    water:hexRGB('#2f6fd0'), water2:hexRGB('#5a9af0'), tee:hexRGB('#7ccc56'),
+    vine1:hexRGB('#3a6a2c'), vine2:hexRGB('#2c5a24'), post:hexRGB('#7a5a34'), grape:hexRGB('#6a3a9a'),
+    shop:hexRGB('#e8dcc0')
   };
   for(y=0;y<h.h;y++) for(x=0;x<h.w;x++){
     var t=terrRaw(h,x+0.5,y+0.5), r=hash(x*7+y*131,3), col;
     if(t==='ob'){
       var pi=pathInfo(h,x,y);
-      if(pi.d>h.cw+16) col=((y>>2)%2)?(r<0.12?P.tea2:P.tea1):(r<0.2?P.tea1:P.tea2);   // 茶畑の 畝
+      if(pi.d>h.cw+16){
+        if(h.far==='vine'){   // ぶどう棚（格子の 柱＋葉＋ときどき ぶどう）
+          col=(x%7===0&&y%6<2)?P.post:((y%6===3&&r<0.18)?P.grape:(r<0.3?P.vine2:P.vine1));
+        }else col=((y>>2)%2)?(r<0.12?P.tea2:P.tea1):(r<0.2?P.tea1:P.tea2);   // 茶畑の 畝
+      }
       else col=r<0.25?P.forest2:P.forest;
     }else if(t==='rough') col=r<0.3?P.rough2:P.rough;
     else if(t==='fairway'){
@@ -253,8 +301,14 @@ function makeHoleCanvas(hi){
     else if(t==='green') col=(Math.floor((x+y)/5)%2)?P.gr1:P.gr2;
     else if(t==='bunker') col=r<0.25?P.sand2:P.sand;
     else if(t==='water') col=(r<0.05||((x+y*3)%17===0&&r<0.5))?P.water2:P.water;
+    else if(t==='shop') col=P.shop;
     else col=P.tee;
-    var k=(y*h.w+x)*4; d[k]=col[0]; d[k+1]=col[1]; d[k+2]=col[2]; d[k+3]=255;
+    /* 傾斜の 陰影：down＝ティー側が 高い（奥ほど 暗い）／left＝左が 低い（左ほど 暗い） */
+    var sh=1;
+    if(h.shade==='down') sh=0.86+0.14*(y/h.h);
+    else if(h.shade==='left') sh=0.84+0.16*(x/h.w);
+    if(t==='water'||t==='shop') sh=1;
+    var k=(y*h.w+x)*4; d[k]=col[0]*sh; d[k+1]=col[1]*sh; d[k+2]=col[2]*sh; d[k+3]=255;
   }
   g.putImageData(img,0,0);
   /* 林の 松 */
@@ -263,12 +317,18 @@ function makeHoleCanvas(hi){
     var jx=x+Math.floor(hash(x,y)*5)-2, jy=y+Math.floor(hash(y,x)*5)-2;
     var pi2=pathInfo(h,jx,jy);
     if(pi2.d>h.cw+3 && pi2.d<h.cw+15 && hash(jx,jy*3)>0.25){
+      if(h.trees==='peach' && hash(jx*3,jy)<0.3){   // 桃の木（ピンクの 花と 実）
+        g.fillStyle='#4a2a1a'; g.fillRect(jx,jy+1,1,2);
+        g.fillStyle='#e87aa8'; g.fillRect(jx-2,jy-2,5,3); g.fillRect(jx-1,jy-3,3,1);
+        g.fillStyle='#ffc0d8'; g.fillRect(jx-1,jy-2,1,1); g.fillRect(jx+1,jy-1,1,1);
+        continue;
+      }
       g.fillStyle='#16391f'; g.fillRect(jx-2,jy-1,5,4); g.fillRect(jx-1,jy-3,3,2);
       g.fillStyle='#2f7a3e'; g.fillRect(jx-1,jy-2,2,2);
     }
   }
   /* みかんの 木（ロングの 右奥） */
-  if(hi===2){
+  if(h.deco==='mikan'){
     for(i=0;i<14;i++){ var mx=200+Math.floor(hash(i,1)*34), my=120+Math.floor(hash(i,2)*260);
       if(terrRaw(h,mx,my)!=='ob') continue;
       g.fillStyle='#1d5a26'; g.fillRect(mx-3,my-3,7,6); g.fillStyle='#ffa020'; g.fillRect(mx-1,my-1,1,1); g.fillRect(mx+2,my,1,1); }
@@ -280,9 +340,20 @@ function makeHoleCanvas(hi){
     nx/=nl; ny/=nl;
     for(j=-1;j<=1;j+=2){
       var ox=Math.round(p[0]+nx*h.cw*j), oy=Math.round(p[1]+ny*h.cw*j);
-      if(terrRaw(h,ox,oy)==='water') continue;
+      var tpk=terrRaw(h,ox,oy); if(tpk==='water'||tpk==='shop') continue;
       g.fillStyle='#ffffff'; g.fillRect(ox,oy-1,1,2); g.fillStyle='#c83a3a'; g.fillRect(ox,oy-2,1,1);
     }
+  }
+  /* 茶店（屋根・のれん・縁台） */
+  for(i=0;i<h.shapes.length;i++){
+    var sp=h.shapes[i]; if(sp.t!=='shop') continue;
+    var sx=sp.rect[0], sy=sp.rect[1], sw=sp.rect[2], shh=sp.rect[3];
+    g.fillStyle='#7a3a2a'; g.fillRect(sx-1,sy,sw+2,6); g.fillStyle='#9a4a32'; g.fillRect(sx,sy+1,sw,2);
+    g.fillStyle='#f0e8d0'; g.fillRect(sx+1,sy+6,sw-2,shh-6);
+    g.fillStyle='#2a4a8a'; g.fillRect(sx+6,sy+6,sw-12,4);
+    g.fillStyle='#ffffff'; g.fillRect(sx+9,sy+7,1,2); g.fillRect(sx+12,sy+7,1,2);
+    g.fillStyle='#c83a3a'; g.fillRect(sx+2,sy+shh-3,5,2);
+    g.fillStyle='#ffd94a'; g.fillRect(sx+sw-4,sy+7,2,3);
   }
   /* ティーマーカー */
   g.fillStyle='#ff4a4a'; g.fillRect(h.tee[0]-5,h.tee[1]-1,2,2); g.fillRect(h.tee[0]+4,h.tee[1]-1,2,2);
@@ -356,6 +427,9 @@ function sfx(k){
   else if(k==='ok'){ tone(988,0,0.1,0.09,'square',t); tone(1319,0,0.18,0.09,'square',t+0.1); }
   else if(k==='tick'){ tone(1400,0,0.025,0.04,'square'); }
   else if(k==='sel'){ tone(660,0,0.05,0.06,'square'); }
+  else if(k==='bird'){ tone(1800,2600,0.06,0.07,'square',t); tone(2400,1600,0.08,0.06,'square',t+0.08); noise(0.08,0.2,4000,1500,t); }
+  else if(k==='phone'){ for(i=0;i<4;i++){ tone(1320,0,0.05,0.07,'square',t+i*0.1); tone(1660,0,0.05,0.07,'square',t+i*0.1+0.05); } }
+  else if(k==='party'){ var pn=[784,988,1175,1568,1319,1568]; for(i=0;i<pn.length;i++) tone(pn[i],0,0.12,0.09,'square',t+i*0.09); }
   else if(k==='giveup'){ tone(392,0,0.15,0.09,'triangle',t); tone(330,0,0.15,0.09,'triangle',t+0.16); tone(262,0,0.3,0.09,'triangle',t+0.32); }
 }
 /* ---------- BGM：drive.html の 逐次スケジューラを 移植（一括予約は しない）
@@ -491,13 +565,166 @@ var SHOT_TALK={
   ob:['OB！ 予算 オーバー……近くから 打ち直しだら（1打罰）','OB……。出ていった 経費は 戻らんに（1打罰）'],
   puttMiss:['惜しい！ あと ひと押し……値上げ 交渉と 一緒だに','カップに 嫌われた。……お客さんにも よく 嫌われるら','届かんかった。……現場に 言う 前に 自分で 言うわ、「強めに」'],
   cup:['カップイン！ 検収 完了だに','入った！ 今の 1打、決算書に 載せたいら','チャリーン。……入金の 音も これくらい 気持ちいいと いいに'],
-  chip:['チップイン！！ 飛び込み 受注 みたいな もんだら！']
+  chip:['チップイン！！ 飛び込み 受注 みたいな もんだら！'],
+  shop:['茶店に 入った！ ……のれんは 人が くぐる もんだに（1打罰）','あっ、茶店！ 営業時間内に 飛び込み 訪問だら（1打罰）']
 };
 /* 約束のKsドライバー（高林君 専用）：見積もりの 上振れ ネタ。人を 下げず 自虐で 着地 */
 var KS_SEL=['<b style="color:#c86aff">高林</b>「出すに、約束のKsドライバー！」','<b style="color:#ffd700">スポンジマン</b>「高林さん 専用だに。金色に 光っとるら」'];
 var KS_GOOD=['見積もりより 飛んだじゃん！','約束より 上振れだに！ たまには あるずら','安全率 込みでも この飛び。いい クラブだに'];
 var KS_MISS=['見積もりが 甘かったずら。……クラブの せいじゃ ないわ','約束の クラブでも、腕までは 約束できんかったに'];
 var OWNER_OK=['いいよ いいよ、OKだに。お先に どうぞ','そこは OK！ 反省会の 時間が 大事だで','OK、OK。……社長同士の 武士の 情けだら'];
+/* =========================================================================
+   トラブル（峡ヒルズ：仕事を さぼって 来た 日の 「あるある」）
+   1ラウンドに 2〜3個。同じ トラブルは 1ラウンド 1回まで。ゲームオーバー なし。
+   bird＝バードストライク／kowa＝コワモテの人／zairyo＝材料が ない電話／senbetsu＝選別に 来い電話
+   shop＝茶店に 打ち込み（3番の 角）／party＝ホールインワン（or バーディー）で 散財
+   ========================================================================= */
+var EV_NM={bird:'バードストライク', kowa:'コワモテの人に からまれた', zairyo:'会社から「材料が ない」電話',
+  senbetsu:'お客様から「選別に 来い」電話', shop:'茶店に 打ち込んだ', party:'記念パーティーで 散財'};
+function planEvents(){
+  G.plan=[];
+  if(!KAI()) return;
+  var pool=['bird','kowa','zairyo','senbetsu'], i, j, tmp;
+  for(i=pool.length-1;i>0;i--){ j=Math.floor(Math.random()*(i+1)); tmp=pool[i]; pool[i]=pool[j]; pool[j]=tmp; }
+  var n=Math.random()<0.35?3:2;
+  for(i=0;i<n;i++) G.plan.push({k:pool[i], hole:Math.floor(Math.random()*HOLES.length)});
+  /* 電話2本は 同じ ホールに しない */
+  var za=null, se=null;
+  G.plan.forEach(function(p){ if(p.k==='zairyo') za=p; if(p.k==='senbetsu') se=p; });
+  if(za && se && za.hole===se.hole) se.hole=(se.hole+1)%HOLES.length;
+}
+/* 予定が あって、もう その ホール（以降）に 来ていて、まだ 起きて いない */
+function planned(k){
+  if(!KAI() || G.evDone[k]) return false;
+  for(var i=0;i<G.plan.length;i++) if(G.plan[i].k===k && G.hole>=G.plan[i].hole) return true;
+  return false;
+}
+function queueEv(k){
+  if(!KAI() || G.evDone[k]) return;
+  if(G.evq.indexOf(k)>=0) return;
+  G.evq.push(k);
+}
+function runQueue(cb){
+  if(G.evq.length){ var k=G.evq.shift(); runEvent(k,function(){ runQueue(cb); }); }
+  else cb();
+}
+/* 次の 1打の 前：電話は ここで 鳴る（ティーショットの あと） */
+function goNext(){
+  if(KAI() && !G.holed && G.strokes>=1 && G.phoneHole!==G.hole){
+    if(planned('zairyo')) { queueEv('zairyo'); G.phoneHole=G.hole; }
+    else if(planned('senbetsu')) { queueEv('senbetsu'); G.phoneHole=G.hole; }
+  }
+  runQueue(prepShot);
+}
+/* カップインの 時：ホールインワン → 本番の パーティー／チップイン・バーディー → 盛り上がりすぎ */
+function partyCheck(kind){
+  if(!KAI() || G.evDone.party) return;
+  var h=HOLE();
+  if(G.strokes===1){ G.partyKind='hio'; queueEv('party'); }
+  else if((kind==='chip' || G.strokes<=h.par-1) && Math.random()<0.6){ G.partyKind=(kind==='chip'?'chip':'birdie'); queueEv('party'); }
+}
+function pnm(i){ return '<b style="color:'+PEOPLE[i].col+'">'+PEOPLE[i].nm+'</b>'; }
+var KW='<b style="color:#9ab0c0">コワモテの人</b>';
+function presentOther(i){ var r=[], k; for(k=0;k<4;k++) if(k!==i && k!==G.away) r.push(k); return r.length?pick(r):i; }
+function presentAny(){ var r=[], k; for(k=0;k<4;k++) if(k!==G.away) r.push(k); return pick(r); }
+function yen(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+function runEvent(k,done){
+  G.evDone[k]=true;
+  var me=G.turn%4, who, oth, ev={k:k, i:0, lines:[], choice:null, done:done};
+  var hn='HOLE'+HOLE().no+'：';
+  who=(G.lastShooter!=null)?G.lastShooter:me;
+  if(who===G.away) who=presentAny();
+  oth=presentOther(who);
+  if(k==='bird'){
+    ev.lines=['球が 鳥に コツン！ ……鳥さんは 無事。ぱたぱた 飛んでったに',
+      pnm(who)+'「鳥さん、すまん！ 球は その場に ポトリ。罰打は 無しだら」',
+      pnm(oth)+'「平日に さぼっとる 罰が 当たったかも しれんに」'];
+    G.troubles.push(hn+EV_NM.bird);
+  }else if(k==='kowa'){
+    ev.lines=[KW+'「おい！ 今の 球、誰だ！」 ……ラフの 奥で にらんどる',
+      pnm(who)+'「す、すみません！ ……4人の 連帯責任だに！」',
+      KW+'「……あんたら、社長さん？ 俺も 町工場 やっとるだよ」',
+      KW+'「今度 見積もり 出してくれん？ あと 木曜の ゴルフ、俺も 混ぜてや」',
+      pnm(oth)+'「顔は 怖いけど 同業者だったに。名刺 交換で 一件落着だら」'];
+    G.troubles.push(hn+EV_NM.kowa+'（実は 町工場の 社長。見積もり 依頼 ゲット）');
+  }else if(k==='shop'){
+    G.sanzai+=4800;
+    ev.lines=['ガシャーン！ 球が 茶店の のれんを くぐって いった……',
+      '<b style="color:#ff9ad0">おかみさん</b>「あらまあ。お団子の お皿の 横だよ」',
+      pnm(who)+'「すみません！ ……おわびに 名物、買わせて もらうに」',
+      '名物の きなこ餅と ほうとうセット 4人分（散財 4,800円）'];
+    G.troubles.push(hn+EV_NM.shop+'（おわびの 名物 4,800円）');
+  }else if(k==='party'){
+    if(G.partyKind==='hio'){
+      G.sanzai+=350000;
+      ev.lines=['ホールインワン！！ 4人で 1つの 球だけど、記録は '+pnm(who)+'に',
+        '記念の 祝賀会・記念品・記念植樹……（散財 350,000円）',
+        pnm(who)+'「……ホールインワン保険、入っとらんかった」',
+        pnm(oth)+'「めでたい 散財だに。……決算書には 載せれんけど」'];
+      G.troubles.push(hn+'ホールインワン！ 記念パーティーで 散財 350,000円');
+    }else{
+      var kn=(G.partyKind==='chip'?'チップイン':'バーディー');
+      G.sanzai+=28000;
+      ev.lines=[pnm(who)+'「'+kn+'記念だに！ 今夜の 店、ワンランク 上げるに！」',
+        '盛り上がって 二次会まで 予約（散財 28,000円）',
+        pnm(oth)+'「ホールインワンでも ないのに パーティー……。祝える 時に 祝うのも 経営だら」'];
+      G.troubles.push(hn+kn+'記念で 二次会まで 散財 28,000円');
+    }
+    sfx('party');
+  }else if(k==='zairyo'){
+    who=presentAny(); oth=presentOther(who);
+    sfx('phone');
+    ev.lines=['ブルルル…… '+pnm(who)+'の スマホが 鳴っとる。画面に「会社」',
+      '<b style="color:#8ad0ff">会社</b>「社長！ 材料が ないです！ 明日の 分が 入っとらんです！」'];
+    ev.choice={lab:'Ａ＝出て 手配する　Ｂ＝あとで かけ直す',
+      a:function(){ G.jitter=1; G.answered.push(who);
+        G.troubles.push(hn+EV_NM.zairyo+'→ '+PEOPLE[who].nm+'が その場で 手配');
+        return [pnm(who)+'「わかった、問屋さんに すぐ 電話 しとく！」',
+          pnm(who)+'「段取り つけたに。……でも 頭は 材料で いっぱいだら（次の 1打 そわそわ）」']; },
+      b:function(){ G.later.push(who);
+        G.troubles.push(hn+EV_NM.zairyo+'→ '+PEOPLE[who].nm+'「あとで かけ直す」');
+        return [pnm(who)+'「あとで かけ直すに！ 今は 目の前の 1打が 大事だら」',
+          pnm(oth)+'「……それ、いつも 社員さんに 言われとる セリフだに」']; }};
+  }else if(k==='senbetsu'){
+    who=presentAny(); oth=presentOther(who);
+    sfx('phone');
+    var goA=function(){
+      return [pnm(who)+'「選別 行ってくるに！ みんな、あとは 頼んだで」',
+        pnm(oth)+'「お客さんが 一番だで、それでいいに。打順は 3人で 回すだら」'];
+    };
+    ev.lines=['プルルル…… 今度は '+pnm(who)+'の スマホ。画面に「お客様」',
+      '<b style="color:#8ad0ff">お客様</b>「不良が 出ました。今すぐ 選別に 来て ください」'];
+    ev.choice={lab:'Ａ＝すぐ 行く　Ｂ＝あとで',
+      a:function(){ return goA(); },
+      b:function(){ return [pnm(who)+'「あ、あとで……」', pnm(oth)+'「後では 通らんら！ お客さんが 一番だに」'].concat(goA()); }};
+    ev.onEnd=function(){
+      G.away=who;
+      G.troubles.push(hn+EV_NM.senbetsu+'→ '+PEOPLE[who].nm+'が 選別へ');
+      if(G.turn%4===G.away) advanceTurn();
+    };
+  }
+  G.ev=ev; G.evT=0; G.state='event';
+  showEvLine();
+}
+function showEvLine(){
+  var ev=G.ev, last=(ev.i>=ev.lines.length-1);
+  var hint=(last && ev.choice)?ev.choice.lab:'Ａ：つぎへ';
+  say(ev.lines[ev.i]+'<br><span style="color:#9a8ac0;font-size:11px">'+hint+'</span>');
+}
+function evPress(btn){
+  var ev=G.ev; if(!ev) return;
+  var last=(ev.i>=ev.lines.length-1);
+  if(last && ev.choice){
+    var more=(btn==='B')?ev.choice.b():ev.choice.a();
+    ev.choice=null; ev.lines=more; ev.i=0; sfx('sel'); showEvLine(); return;
+  }
+  if(btn==='B') return;
+  if(!last){ ev.i++; sfx('tick'); showEvLine(); return; }
+  if(ev.onEnd) ev.onEnd();
+  G.ev=null;
+  ev.done();
+}
+
 var GIVEUP_TALK=['上限 到達。拾って 次 いくに。……損切りの 早さも 経営者の 腕だら','パーの 2倍で 打ち止め。……撤退ラインを 決めとくのは 大事だに'];
 
 /* =========================================================================
@@ -509,9 +736,14 @@ function newGame(){
           okCount:0, pen:0, ball:{x:0,y:0}, lie:'tee', club:0, aim:-Math.PI/2, power:0, gv:0, gdir:1,
           accErr:0, strokes:0, holed:false, giveup:false, fly:null, after:0, afterNext:null,
           cam:{x:0,y:0,z:1}, look:false, wind:{x:0,y:0,s:0}, putMax:10, popup:null, popT:0,
-          prevU:0, prevD:0, lastPen:0, chip:false, tgt:null};
+          prevU:0, prevD:0, lastPen:0, chip:false, tgt:null,
+          /* トラブル（峡ヒルズ）：plan＝今回 起きる 予定／evq＝待ち行列／away＝選別に 行った人 */
+          plan:[], evq:[], evDone:{}, troubles:[], sanzai:0, away:-1, jitter:0, later:[], answered:[], ev:null, evT:0, birdFx:null, phoneHole:-1};
 }
 function curPerson(){ return PEOPLE[G.turn%4]; }
+/* 打順を 進める（選別に 行った人は 飛ばす） */
+function advanceTurn(){ G.turn++; if(G.away>=0 && G.turn%4===G.away) G.turn++; }
+function nextPresent(t){ var k=(t+1)%4; if(k===G.away) k=(k+1)%4; return k; }
 
 function startHole(){
   var h=HOLE();
@@ -590,7 +822,8 @@ function prepShot(){
   }
   G.state='aim'; G.look=false; G.gv=0;
   var p=curPerson();
-  G.head='<b style="color:'+p.col+'">'+p.call+'</b>の 番（'+(G.strokes+1)+'打目）　'+(G.lie==='green'?'パターで 残り '+dc.toFixed(1)+'Y':'残り '+Math.round(dc)+'Y・'+LIE_NM[G.lie]);
+  var et=elevTxt();
+  G.head='<b style="color:'+p.col+'">'+p.call+'</b>の 番（'+(G.strokes+1)+'打目）　'+(G.lie==='green'?'パターで 残り '+dc.toFixed(1)+'Y':'残り '+Math.round(dc)+'Y・'+LIE_NM[G.lie]+(et?'・<span style="color:#8ad0ff">'+et+'</span>':''));
   if(G.club===KS_IX) ksSay(); else say(G.head+'<br><span style="color:#9a8ac0;font-size:11px">▲▼ クラブ　◀▶ ねらい　Ａ で ゲージ</span>');
 }
 /* Ksドライバーを 構えた時の ひとこと（1行目の 打順表示は 残す） */
@@ -601,12 +834,14 @@ var VEIL_ON=false, VEIL_GO=null;
 function pressA(){
   if(VEIL_ON){ if(VEIL_GO) VEIL_GO(); return; }
   if(!G) return;
+  if(G.state==='event'){ evPress('A'); return; }
   if(G.state==='aim'){ G.state='power'; G.gv=0; G.gdir=1; G.look=false; sfx('tick'); }
   else if(G.state==='power'){ G.power=clamp(G.gv,0.02,1); G.state='acc'; G.gdir=-1; sfx('tick'); }
   else if(G.state==='acc'){ G.accErr=clamp((G.gv-IMP)/ACCW,-1.5,1.5); fire(); }
 }
 function pressB(){
   if(VEIL_ON||!G) return;
+  if(G.state==='event'){ evPress('B'); return; }
   if(G.state==='aim'){ G.look=!G.look; sfx('sel'); }
   else if(G.state==='power'||G.state==='acc'){ G.state='aim'; G.gv=0; say('素振り やり直し。……準備は 何回でも していいだに'); }
 }
@@ -626,7 +861,8 @@ function clubStep(d){
 function fire(){
   var h=HOLE(), b=G.ball, club=CLUBS[G.club], p=G.power, e=G.accErr;
   var who=G.turn%4;
-  G.shotsBy[who]++; G.strokes++;
+  G.shotsBy[who]++; G.strokes++; G.lastShooter=who;
+  if(G.jitter>0){ e+=(Math.random()-0.5)*(club.putter?0.5:0.8); G.jitter--; }   /* 材料の 電話の あと：そわそわ */
   var ang, ex, ey, carry, roll=0, flight;
   if(club.putter){
     var d=G.putMax*p*(1-0.05*Math.max(0,Math.abs(e)-1));
@@ -648,7 +884,9 @@ function fire(){
     roll=carry*rf;
     var rdx=lx-b.x, rdy=ly-b.y, rl=Math.sqrt(rdx*rdx+rdy*rdy)||1;
     ex=lx+rdx/rl*roll; ey=ly+rdy/rl*roll;
+    if(h.kick && lt==='fairway'){ ex+=h.kick[0]*roll; ey+=h.kick[1]*roll; }   /* 傾いた フェアウェイ：転がりが 流れる */
     flight={sx:b.x, sy:b.y, lx:lx, ly:ly, ex:ex, ey:ey, carry:carry, t:0, ft:0.7+carry/260, rt:roll>0.5?0.35+roll/60:0, putt:false, ks:!!club.ks, trail:[]};
+    if(carry>=80 && planned('bird')) flight.bird=0.4+Math.random()*0.2;   /* バードストライク 予定 */
     sfx(G.lie==='bunker'?'sand':'shot');
   }
   G.fly=flight; G.state='fly';
@@ -659,9 +897,9 @@ function dropNear(sx,sy,ex,ey){
   var t, k;
   for(t=1;t>=0;t-=0.02){
     var x=sx+(ex-sx)*t, y=sy+(ey-sy)*t, tt=terr(x,y);
-    if(tt!=='water'&&tt!=='ob'){
+    if(tt!=='water'&&tt!=='ob'&&tt!=='shop'){
       var L=dist(sx,sy,ex,ey)||1, bx=x-(ex-sx)/L*3, by=y-(ey-sy)/L*3;
-      for(k=0;k<6;k++){ var t3=terr(bx,by); if(t3!=='water'&&t3!=='ob') return {x:bx,y:by};
+      for(k=0;k<6;k++){ var t3=terr(bx,by); if(t3!=='water'&&t3!=='ob'&&t3!=='shop') return {x:bx,y:by};
         bx-=(ex-sx)/L*3; by-=(ey-sy)/L*3; }
       return {x:x,y:y};
     }
@@ -677,6 +915,13 @@ function passCup(ax,ay,bx,by){
 function updateFly(dt){
   var f=G.fly; f.t+=dt;
   if(!f.putt && f.t<f.ft){ var u=f.t/f.ft; G.ball.x=f.sx+(f.lx-f.sx)*u; G.ball.y=f.sy+(f.ly-f.sy)*u; G.ball.h=Math.sin(u*Math.PI)*Math.min(26,f.carry*0.13);
+    if(f.bird && u>=f.bird && !f.birdHit){   /* 鳥に コツン → その場に ポトリ（鳥は 無事） */
+      f.birdHit=true; G.birdFx={x:G.ball.x, y:G.ball.y, h:G.ball.h, t:0};
+      var ba=Math.atan2(f.ly-f.sy,f.lx-f.sx);
+      f.lx=G.ball.x+Math.cos(ba)*3; f.ly=G.ball.y+Math.sin(ba)*3;
+      f.ex=f.lx; f.ey=f.ly; f.rt=0; f.ft=f.t; G.ball.h=0;
+      G.popup='バードストライク！'; G.popT=90; sfx('bird'); queueEv('bird');
+    }
     if(f.ks){ f.trail.push([G.ball.x,G.ball.y,G.ball.h]); if(f.trail.length>40) f.trail.shift(); }
     return; }
   G.ball.h=0;
@@ -684,7 +929,7 @@ function updateFly(dt){
     f.landed=true;
     var lt=terr(f.lx,f.ly);
     if(!f.putt){
-      if(lt==='water'||lt==='ob'){ penalty(lt,f.sx,f.sy,f.lx,f.ly); return; }
+      if(lt==='water'||lt==='ob'||lt==='shop'){ penalty(lt,f.sx,f.sy,f.lx,f.ly); return; }
       if(lt==='bunker') sfx('sand'); else sfx('land');
     }
     f.rx=f.lx; f.ry=f.ly; f.r0=f.t;
@@ -700,7 +945,7 @@ function updateFly(dt){
     if(pcd>=0 && over<=(f.putt?1.2:3) && (f.putt||terr(f.lx,f.ly)==='green'||tq==='green')){
       G.ball.x=HOLE().cup[0]; G.ball.y=HOLE().cup[1]; holeOut(f.putt?'cup':'chip'); return;
     }
-    if(tq==='water'||tq==='ob'){ penalty(tq,f.sx,f.sy,qx,qy); return; }
+    if(tq==='water'||tq==='ob'||tq==='shop'){ penalty(tq,f.sx,f.sy,qx,qy); return; }
     G.ball.x=qx; G.ball.y=qy;
     if(tq==='bunker' && !f.putt && terr(f.lx,f.ly)!=='bunker'){ u2=1; break; }
   }
@@ -710,13 +955,14 @@ function penalty(kind,sx,sy,x,y){
   var d=dropNear(sx,sy,x,y);
   G.strokes++; G.pen++; G.lastPen=1;
   sfx(kind==='water'?'water':'ob');
-  G.popup=(kind==='water'?'池ポチャ！ +1打':'O B ！ +1打'); G.popT=90;
+  G.popup=(kind==='water'?'池ポチャ！ +1打':(kind==='shop'?'茶店に 打ち込んだ！ +1打':'O B ！ +1打')); G.popT=90;
   G.ball.x=d.x; G.ball.y=d.y; G.ball.h=0;
+  if(kind==='shop'){ queueEv('shop'); reaction(pick(SHOT_TALK.shop)); return; }
   reaction(G.fly&&G.fly.ks ? pick(KS_MISS)+'（1打罰）' : pick(SHOT_TALK[kind]));
 }
 function settle(){
   var h=HOLE(), b=G.ball, t=terr(b.x,b.y), dc=dist(b.x,b.y,h.cup[0],h.cup[1]);
-  if(t==='green' && dc<=OKD){ G.turn++; settleOK(); return; }
+  if(t==='green' && dc<=OKD){ advanceTurn(); settleOK(); return; }
   var k;
   if(G.fly.putt) k='puttMiss';
   else if(t==='green'){ k='green'; }
@@ -724,6 +970,7 @@ function settle(){
   else if(t==='rough') k='rough';
   else k=G.nice?'nice':'fair';
   if(G.nice && (t==='fairway'||t==='green')) G.niceBy[G.turn%4]++;
+  if(!G.fly.putt && t!=='green' && planned('kowa')) queueEv('kowa');
   if(G.fly.ks){
     if(G.nice && (t==='fairway'||t==='green')){ reaction(pick(KS_GOOD)); return; }
     if(t==='rough'||t==='bunker'){ reaction(pick(KS_MISS)); return; }
@@ -742,16 +989,16 @@ function reaction(line){
   say('<b style="color:'+p.col+'">'+p.nm+'</b>「'+line+'」');
   G.state='after'; G.after=70;
   G.afterNext=function(){
-    G.turn++;
+    advanceTurn();
     if(G.strokes>=HOLE().par*2){ giveUp(); return; }
-    prepShot();
+    goNext();
   };
 }
 function holeOut(kind){
   G.holed=true;
   var p=curPerson(), line;
   if(kind==='ok'){
-    var giver=PEOPLE[(G.turn+1)%4];
+    var giver=PEOPLE[nextPresent(G.turn)];
     line='<b style="color:'+giver.col+'">'+giver.nm+'</b>「'+pick(OWNER_OK)+'」';
     sfx('cup');
   }else{
@@ -762,7 +1009,8 @@ function holeOut(kind){
   G.scores[G.hole]={s:G.strokes, gu:false};
   say(line);
   G.state='after'; G.after=110;
-  G.afterNext=function(){ G.turn++; holeEnd(); };
+  partyCheck(kind);
+  G.afterNext=function(){ advanceTurn(); runQueue(holeEnd); };
 }
 function giveUp(){
   G.giveup=true;
@@ -772,7 +1020,7 @@ function giveUp(){
   var p=curPerson();
   say('<b style="color:'+p.col+'">'+p.nm+'</b>「'+pick(GIVEUP_TALK)+'」');
   G.state='after'; G.after=100;
-  G.afterNext=function(){ holeEnd(); };
+  G.afterNext=function(){ runQueue(holeEnd); };
 }
 
 /* ---------- 更新（60fps 固定ステップ） ---------- */
@@ -780,6 +1028,12 @@ function update(dt){
   if(!G) return;
   G.t++;
   if(G.popT>0) G.popT--;
+  if(G.birdFx){ G.birdFx.t++; if(G.birdFx.t>150) G.birdFx=null; }
+  if(G.state==='event') G.evT++;
+  if(G.state==='title' && VEIL_ON){
+    if(K.U && !G.prevU) selCourse(-1);
+    if(K.D && !G.prevD) selCourse(1);
+  }
   if(G.state==='aim'){
     var rs=(G.club===PT_IX)?0.35:0.7;
     if(K.L) G.aim-=rs*dt;
@@ -829,6 +1083,7 @@ function render(){
   if(!G || G.state==='title'){ renderTitleBG(); return; }
   var h=HOLE(), hc=HCV[G.hole], z=G.cam.z;
   rect(0,0,W,H,'#1f4f2c');
+  if(G.look && G.state==='aim' && KAI()) drawMountains();
   if(hc){
     var o=w2s(0,0);
     try{ cx.drawImage(hc,Math.round(o[0]),Math.round(o[1]),Math.round(h.w*z),Math.round(h.h*z)); }catch(e){}
@@ -867,6 +1122,12 @@ function render(){
       if(hash(ti,G.t>>2)<0.3){ rect(tx-1,ty,3,1,'#fffbe0'); rect(tx,ty-1,1,3,'#fffbe0'); }
     }
   }
+  /* バードストライクの 鳥（無事に 飛んでいく） */
+  if(G.birdFx){
+    var bf=G.birdFx, bq=w2s(bf.x-bf.t*0.25,bf.y-bf.t*0.5), bz=Math.min(z,2);
+    drawBird(Math.round(bq[0]),Math.round(bq[1]-bf.h*bz-bf.t*0.3),(bf.t>>2)%2);
+    if(bf.t<30){ rect(Math.round(bq[0])+3,Math.round(bq[1]-bf.h*bz)+2,1,1,'#ffffff'); rect(Math.round(bq[0])-3,Math.round(bq[1]-bf.h*bz)+3,1,1,'#ffffff'); }
+  }
   /* ボール（影＋高さ） */
   var bh=(G.ball.h||0)*Math.min(z,2), bs=Math.max(2,Math.round(z*0.7));
   if(!G.holed||G.state==='fly'){
@@ -875,6 +1136,64 @@ function render(){
     rect(Math.round(bp[0])-1-big,Math.round(bp[1]-bh)-1-big,bs+big*2,bs+big*2,'#ffffff');
   }
   renderHUD();
+  if(G.state==='event' && G.ev) drawEvPanel(G.ev.k);
+}
+/* 遠くの 山（コース全体を 見る時だけ）：富士山＋南アルプスの シルエット */
+function drawMountains(){
+  var i, y;
+  for(y=0;y<70;y++) rect(0,y,W,1,y<35?'#6ab0f0':'#9ad0f8');
+  cx.fillStyle='#5a6a9a'; cx.beginPath(); cx.moveTo(0,70);   // 南アルプス（ぎざぎざ）
+  var ridge=[[0,44],[18,36],[30,42],[44,30],[58,40],[70,34],[84,46],[96,52],[96,70]];
+  for(i=0;i<ridge.length;i++) cx.lineTo(ridge[i][0],ridge[i][1]);
+  cx.closePath(); cx.fill();
+  cx.fillStyle='#4a5a8a'; cx.beginPath(); cx.moveTo(206,70); cx.lineTo(262,26); cx.lineTo(276,26); cx.lineTo(320,58); cx.lineTo(320,70); cx.closePath(); cx.fill();   // 富士山
+  cx.fillStyle='#f4f8ff'; cx.beginPath(); cx.moveTo(250,36); cx.lineTo(262,26); cx.lineTo(276,26); cx.lineTo(289,36); cx.lineTo(282,34); cx.lineTo(274,38); cx.lineTo(266,34); cx.lineTo(258,38); cx.closePath(); cx.fill();
+  rect(0,70,W,H-70,'#2c5a24');
+  for(y=74;y<H;y+=6) for(i=(y%12?0:3);i<W;i+=7) rect(i,y,1,2,'#7a5a34');   // ぶどう棚
+  txtS('富士山',270,52,'#ffffff',8,'center'); txtS('南アルプス',44,62,'#ffffff',8,'center');
+}
+function drawBird(x,y,fl){
+  rect(x-1,y,3,2,'#f0f0f0'); rect(x+2,y,1,1,'#ffb020');
+  if(fl){ rect(x-3,y-2,2,2,'#d0d0d0'); rect(x+1,y-2,2,2,'#d0d0d0'); }
+  else { rect(x-3,y+1,2,1,'#d0d0d0'); rect(x+1,y+1,2,1,'#d0d0d0'); }
+}
+/* トラブルの 絵（画面 中央の 小窓） */
+function drawEvPanel(k){
+  var px=W/2-44, py=36, pw=88, ph=60, t=G.evT, i;
+  rect(px-2,py-2,pw+4,ph+4,'#efe6ff'); rect(px,py,pw,ph,'#12081f');
+  var cxm=px+pw/2, cym=py+ph/2+6;
+  if(k==='bird'){
+    rect(px,py,pw,ph,'#7ac0f0');
+    drawBird(cxm-10+(t>>1)%40,cym-14-((t>>2)%10),(t>>3)%2);
+    rect(cxm-12,cym+14,3,3,'#ffffff'); txt('コツン',cxm+6,cym+20,'#12081f',8);
+  }else if(k==='kowa'){
+    rect(px,py,pw,ph,'#2c5a24');
+    var sh=(t>>3)%2;
+    rect(cxm-7,cym-22,14,6,'#1a1a1a');            // 角刈り
+    rect(cxm-7,cym-16,14,12,'#e0b090');            // 顔
+    rect(cxm-6,cym-13,12,3,'#101010');             // サングラス
+    rect(cxm-4,cym-7,8,1,'#7a3a2a');               // への字口
+    rect(cxm-11,cym-4,22,20,'#3a3a4a');            // 作業着風ブルゾン
+    rect(cxm-1,cym-4,2,20,'#5a5a6a');
+    if(sh) txt('！',cxm+12,cym-16,'#ff5a5a',10);
+  }else if(k==='zairyo'||k==='senbetsu'){
+    rect(px,py,pw,ph,k==='zairyo'?'#2a3a5a':'#4a2a3a');
+    var jx=((t>>1)%2)?1:-1;
+    rect(cxm-9+jx,cym-22,18,32,'#202030'); rect(cxm-7+jx,cym-19,14,22,(t>>3)%2?'#8ad0ff':'#c0f0ff');
+    txt(k==='zairyo'?'会社':'お客様',cxm+jx,cym-6,'#12081f',7,'center');
+    for(i=0;i<3;i++) rect(cxm+13+i*3,cym-18+i*4,2,2,'#fffb96');
+  }else if(k==='shop'){
+    rect(px,py,pw,ph,'#3a6a2c');
+    rect(cxm-24,cym-22,48,8,'#7a3a2a'); rect(cxm-20,cym-14,40,22,'#f0e8d0');
+    rect(cxm-10,cym-14,20,8,'#2a4a8a'); txt('茶',cxm,cym-8,'#ffffff',7,'center');
+    rect(cxm-18,cym+4,10,3,'#c83a3a'); rect(cxm+4,cym-2,3,3,'#ffffff');
+  }else if(k==='party'){
+    rect(px,py,pw,ph,'#3a1a5e');
+    for(i=0;i<16;i++){ var qx=px+Math.floor(hash(i,1)*pw), qy=py+((Math.floor(hash(i,2)*ph)+t)%ph);
+      rect(qx,qy,2,2,['#ff71ce','#fffb96','#05ffa1','#01cdfe'][i%4]); }
+    txt('祝',cxm,cym+2,'#fffb96',22,'center');
+    txt('散財',cxm,cym+20,'#ff9a4a',8,'center');
+  }
 }
 function renderHUD(){
   var h=HOLE(), b=G.ball, dc=dist(b.x,b.y,h.cup[0],h.cup[1]), pp=curPerson();
@@ -909,6 +1228,7 @@ function renderHUD(){
     if(c.ks){ txt(c.id,6,H-17,(G.t>>3)%2?'#ffd700':'#fff3a0',12); txt(c.hud,30,H-19,'#ffd700',8); }
     else { txt(c.id,6,H-17,'#fffb96',12); txt(c.nm,30,H-19,'#efe6ff',8); }
     txt(c.putter?('目安 '+G.putMax.toFixed(0)+'Y'):(Math.round(c.carry*lieF(G.lie,c))+'Y'),30,H-10,'#9a8ac0',8);
+    if(!c.putter && elevTxt()) txtS(elevTxt(),4,36,'#8ad0ff',8);
     txt(G.club===PT_IX?('残り '+dc.toFixed(1)+'Y'):('残り '+Math.round(dc)+'Y  '+LIE_NM[G.lie]),6,H-3,'#7fd6a2',7);
     drawGauge();
   }else if(G.state==='fly'||G.state==='after'){
@@ -976,30 +1296,51 @@ function title(){
   h+='<h2>約 束 ゴ ル フ</h2>';
   h+='<p style="text-align:center;color:#b967ff;font-size:10px;letter-spacing:2px;margin-top:-4px">ＴＨＵＲＳＤＡＹ　ＰＲＯＭＩＳＥ　ＧＯＬＦ</p>';
   h+='<p style="text-align:center;color:#8a7ab0;font-size:11px">木曜の野望 ─ OHMAMA SOFT</p>';
-  h+='<p>架空の「遠州からっ風カントリー倶楽部」3ホール。約束戦士4人──佐藤さん・岩田君・高林君・ミヤカワくん──が、1つの ボールを <b>1打ずつ 交代</b>で 打つ。</p>';
+  h+='<p style="color:#01cdfe;text-align:center;letter-spacing:2px;margin-bottom:2px">── コースを えらぶ（▲▼）──</p>';
+  for(var ci=COURSES.length-1;ci>=0;ci--){
+    h+='<div class="csel" data-c="'+ci+'" style="border:2px solid '+(ci===COURSE?'#fffb96':'#3a2a5e')+';border-radius:6px;padding:4px 8px;margin-bottom:6px;cursor:pointer;'+(ci===COURSE?'background:#2a1a4a;':'')+'">'
+      +'<span style="color:'+(ci===COURSE?'#fffb96':'#9a8ac0')+'">'+(ci===COURSE?'▶ ':'　')+COURSES[ci].nm+'</span>'
+      +(COURSES[ci].kai?' <span style="color:#ff71ce;font-size:11px">今週の コース</span>':'')
+      +'<br><span style="font-size:11px;color:#9a8ac0">'+COURSES[ci].sub+'</span></div>';
+  }
+  if(KAI()) h+='<p>平日の 朝。「ちょっと 外回り」と 言って 会社を 出た 約束戦士4人──佐藤さん・岩田君・高林君・ミヤカワくん──。行き先は 山の 丘の上の ゴルフ場。1つの ボールを <b>1打ずつ 交代</b>で 打つ。……道中、何が 起きても 自業自得だに。</p>';
+  else h+='<p>架空の「遠州からっ風カントリー倶楽部」3ホール。約束戦士4人──佐藤さん・岩田君・高林君・ミヤカワくん──が、1つの ボールを <b>1打ずつ 交代</b>で 打つ。</p>';
   h+='<p>ホールの 前に 4人が <b>約束スコア（予算）</b>を 宣言。守れたか どうかは……最後の <b>反省会</b>で。</p>';
   h+='<p style="color:#7fd6a2">◆ ▲▼ クラブ　◀▶ ねらい<br>'
     +'◆ Ａ で ゲージ スタート → もう一度 Ａ で <b>パワー</b> → 戻ってきた 針が <b>緑の線</b>に 来たら Ａ（方向）<br>'
     +'◆ 池・OBは 1打罰で 近くから 打ち直し。グリーンでは パター（黄色い▼が ちょうどの 強さ）<br>'
     +'◆ カップの 近くは <b>OK（お先に どうぞ）</b>で 自動 カップイン<br>'
     +'◆ ゲームオーバー なし。パーの 2倍で ギブアップ（拾って 次へ）<br>'
-    +'◆ Ｂ：コース全体を 見る／ゲージ中は やり直し</p>';
+    +'◆ Ｂ：コース全体を 見る／ゲージ中は やり直し'+(KAI()?'<br>◆ 打ち下ろしは キャリーが のびる（おすすめクラブは 計算 済み）<br>◆ トラブル発生中は Ａ で 進む（電話は Ａ／Ｂ で えらぶ）':'')+'</p>';
   h+='<p style="color:#9a8ac0;font-size:11px">キーボード：矢印キー　Z・スペース・Enter＝Ａ　X＝Ｂ</p>';
   h+='<button class="big" id="st">ス タ ー ト</button>';
   veil(h,startGame);
   el('st').onclick=function(){ initAudio(); startGame(); };
+  var cs=document.querySelectorAll('#vin .csel'), i;
+  for(i=0;i<cs.length;i++) (function(n){ n.onclick=function(){ var c=+n.getAttribute('data-c'); if(c!==COURSE){ COURSE=c; HOLES=COURSES[COURSE].holes; sfx('sel'); title(); } }; })(cs[i]);
+}
+function selCourse(d){
+  var c=clamp(COURSE-d,0,COURSES.length-1);   /* 画面では 上が 峡ヒルズ（index 大） */
+  if(c===COURSE) return;
+  COURSE=c; HOLES=COURSES[COURSE].holes; initAudio(); sfx('sel'); title();
 }
 function startGame(){
   initAudio();
   G=newGame();
+  HOLES=COURSES[COURSE].holes;
+  HCV=COURSES[COURSE].hcv||(COURSES[COURSE].hcv=[]);
+  planEvents();
   bgmStart('nodoka');
   startHole();
 }
 function promiseScreen(){
   var h=HOLE(), pr=G.promises[G.hole], i, s='';
   G.state='intro';
+  s+='<p style="text-align:center;color:#9a8ac0;font-size:11px;margin-bottom:0">'+COURSES[COURSE].nm+'</p>';
   s+='<h2>HOLE '+h.no+'　PAR '+h.par+'</h2>';
   s+='<p style="text-align:center;color:#fffb96;margin-top:-6px">'+h.nm+'（'+Math.round(dist(h.tee[0],h.tee[1],h.cup[0],h.cup[1]))+'Y）</p>';
+  if(KAI() && G.hole===0) s+='<p class="say">ミヤカワ「会社には『ちょっと 外回り』って 言ってきたに」<br>佐藤「俺は『銀行さん』。……嘘では ない。ゴルフ場の 帰りに 寄るで」</p>';
+  if(KAI() && G.away>=0) s+='<p class="say">（'+PEOPLE[G.away].call+'は 選別中。3人で 回るに）</p>';
   s+='<p>'+h.intro+'　風は '+G.wind.s.toFixed(0)+'m。</p>';
   s+='<p style="color:#01cdfe;text-align:center;letter-spacing:2px;margin-bottom:2px">── 約束スコア（予算）の 宣言 ──</p>';
   s+='<table>';
@@ -1029,6 +1370,11 @@ function holeEnd(){
   s+='<table><tr><th>名前</th><th>約束</th><th></th><th>ひとこと</th></tr>';
   for(i=0;i<4;i++){
     var ok=(!sc.gu && sc.s<=pr[i]);
+    if(i===G.away){
+      s+='<tr><td style="color:'+PEOPLE[i].col+';white-space:nowrap">'+PEOPLE[i].nm+'</td><td class="n">'+pr[i]+'</td>'
+        +'<td class="sp">選別</td><td class="say">（お客様の ところで 選別中）</td></tr>';
+      continue;
+    }
     s+='<tr><td style="color:'+PEOPLE[i].col+';white-space:nowrap">'+PEOPLE[i].nm+'</td><td class="n">'+pr[i]+'</td>'
       +'<td class="'+(ok?'ok':'ng')+'">'+(ok?'達成':'未達')+'</td>'
       +'<td class="say">「'+pick(ok?PRAISE[i]:SORRY[i])+'」</td></tr>';
@@ -1063,21 +1409,42 @@ function finalScreen(){
   s+='<tr><td>合計</td><td class="n">'+par+'</td><td class="n">'+tot+'</td><td>罰打 '+G.pen+'・OK '+G.okCount+'回</td></tr></table>';
   s+='<table><tr><th>名前</th><th>打った数</th><th>ナイス</th><th>約束 達成</th></tr>';
   for(i=0;i<4;i++){
-    s+='<tr><td style="color:'+PEOPLE[i].col+'">'+PEOPLE[i].call+'</td><td class="n">'+G.shotsBy[i]+'</td><td class="n">'+G.niceBy[i]+'</td><td class="n">'+ach[i]+' / '+HOLES.length+'</td></tr>';
+    s+='<tr><td style="color:'+PEOPLE[i].col+'">'+PEOPLE[i].call+(i===G.away?'<br><span class="sp" style="font-size:10px">選別へ</span>':'')+'</td><td class="n">'+G.shotsBy[i]+'</td><td class="n">'+G.niceBy[i]+'</td><td class="n">'+ach[i]+' / '+HOLES.length+'</td></tr>';
   }
   s+='</table>';
   s+='<p>'+mes+'</p>';
+  if(KAI()){
+    s+='<p style="color:#01cdfe;text-align:center;letter-spacing:2px;margin-bottom:2px">── 今日の トラブル ──</p>';
+    if(G.troubles.length){ s+='<p class="say">'; G.troubles.forEach(function(x){ s+='・'+x+'<br>'; }); s+='</p>'; }
+    else s+='<p class="say">・なにも 起きんかった。……それが いちばん 怪しいに</p>';
+    if(G.sanzai>0) s+='<p style="text-align:center;color:#ff9a4a">本日の 散財　'+yen(G.sanzai)+'円</p>';
+    s+='<p class="say">';
+    if(G.away>=0) s+=PEOPLE[G.away].call+'、選別から 戻らず。……'+PEOPLE[presentOther(G.away)].nm+'「お客さんが 一番だで、それでいいに」<br>';
+    G.later.forEach(function(w){ s+=PEOPLE[w].nm+'「……あ、材料の 電話、かけ直すの 忘れとった。明日 朝イチで 頭 下げるに」<br>'; });
+    G.answered.forEach(function(w){ s+=PEOPLE[w].nm+'「材料は 手配 済み。電話 1本で 片づく 仕事も あるだに」<br>'; });
+    if(G.sanzai>=300000) s+='岩田「ホールインワン保険、来週 みんなで 入りに いくじゃん」<br>';
+    var CL=['「スコアの 反省より、会社への 言い訳の 反省会だに」',
+      '「平日の 山の ゴルフ場、空いとって 最高だったじゃん。……空いとる 理由は 考えんとこ」',
+      '「……これ、視察って ことで 経費で 落ちる？」',
+      '「明日は ちゃんと 会社 行くに。……木曜の 約束も、ちゃんと 守るに」'];
+    for(i=0;i<4;i++) s+=PEOPLE[i].nm+(i===G.away?'（選別先から 電話で）':'')+CL[i]+'<br>';
+    s+='</p>';
+    s+='<p class="sp">スポンジマン「おみやげの ぶどう、買っといたよ。……会社の みんなの ぶんも ね」</p>';
+  }else{
   s+='<p class="say">佐藤「スコアの 反省は 5分で おしまい。あとは 来週の 段取りの 話だに」<br>'
     +'岩田「予算は 外しても、4人で 回ると 1打が 軽いじゃん」<br>'
     +'高林「ほんとは 練習より こっちが 楽しみだったずら。……あ、これ 経費で 落ちる？」<br>'
     +'ミヤカワ「約束は 守れん 日も ある。でも 木曜に 集まる 約束だけは、ずっと 守っとるだに」</p>';
   s+='<p class="sp">スポンジマン「反省会の お店、予約しといたよ。……来週の 木曜で」</p>';
+  }
   s+='<p style="text-align:center;color:#fffb96;margin-top:10px">— 木曜日の約束ゴルフ・完 —</p>';
   s+='<button class="big" id="ag">もう 1ラウンド</button>';
+  s+='<button class="big" id="cs" style="border-color:#b967ff;color:#d8c8ff;font-size:13px">コースを えらぶ</button>';
   G.result={tot:tot, par:par, ach:ach, gu:G.scores.filter(function(x){return x.gu;}).length};
   function go(){ initAudio(); hideVeil(); startGame(); }
   veil(s,go);
   el('ag').onclick=go;
+  el('cs').onclick=function(){ initAudio(); bgmStop(); G=newGame(); title(); };
 }
 
 /* =========================================================================
