@@ -116,7 +116,7 @@ body{display:flex;justify-content:center;}
 /* =========================================================================
    木曜日の忘年会 — 木曜の野望（プロト）
    OHMAMA SOFT / 木曜日の迷宮 番外。単一HTML・バニラJS・依存なし。
-   宴会場を 上から見て 歩きまわり、90秒で「宴会の八芸」を いくつ こなせるかを 競う。
+   ホテルの 宴会ホール（円卓）を 上から見て 歩きまわり、90秒で「宴会の八芸」を いくつ こなせるかを 競う。
    -------------------------------------------------------------------------
    ・十字キー＝歩く　Ｂ（押しっぱなし）＝小走り　Ａ＝やる
    ・八芸：名刺交換／お酌／よいしょ／おべっか／司会／挨拶／減産の情報／告げ口
@@ -189,12 +189,16 @@ var TUNE={ time:90, walk:64, dash:112, stUse:0.55, stRec:0.42, reach:25, ear:36,
   multStep:0.15, comboMax:10, allBonus:500, fixBonus:30, recent:4 };
 var J={ meishi:[0.06,0.13,0.23], pour:[0.045,0.09], jime:[0.07,0.16,0.34] };
 
-/* ---------- 間取り ---------- */
-var TBL=[{x:82,y:104},{x:238,y:104},{x:82,y:176},{x:238,y:176}];
-var BLK=[{x0:102,x1:218,y0:0,y1:51},{x0:246,x1:320,y0:0,y1:53},{x0:0,x1:76,y0:0,y1:53}];
-TBL.forEach(function(t){ BLK.push({x0:t.x-54,x1:t.x+54,y0:t.y-20,y1:t.y+23}); });
+/* ---------- 間取り（宴会ホール） ----------
+   TBL＝円卓（x,y は 天板の まん中）。お客さんは 奥に 2人・手前に 2人。
+   OBS＝通れない 所（だ円 x,y,rx,ry＝足もとの 点が 入れない 範囲）。ふちに 沿って すべる */
+var TBL=[{x:60,y:102},{x:260,y:102},{x:160,y:141},{x:60,y:180},{x:260,y:180}];
+var STAND=[{x:122,y:92,c:0},{x:198,y:92,c:0},{x:147,y:207,c:1},{x:173,y:207,c:1}];   // 立っている 人（c:1＝立ち話の 2人組）
+var SEATX=20, OBS=[];
+TBL.forEach(function(t){ OBS.push({x:t.x,y:t.y+2,rx:39,ry:29}); });
+STAND.forEach(function(t){ OBS.push({x:t.x,y:t.y,rx:10,ry:7}); });
 var VIP={x:278,y:47}, STG={x:160,y:52};
-var WAY=[[160,142],[14,142],[14,212],[160,212],[306,212],[306,142]];   // 配膳さんの 道順
+var WAY=[[110,78],[110,217],[210,217],[210,78]];   // 配膳さんの 道順
 
 /* ---------- せりふ（遠州弁。人を 下げず、自分たちで 笑う） ---------- */
 var DRINK=[
@@ -214,7 +218,7 @@ var OSHAKU_SAY={
   lo:['ありゃ、少なかったら。遠慮の かたまりだに','おっとっと。おしぼり、おしぼり！','入れすぎちゃった。ほどほどが いちばんだに'],
   ng:['話に 夢中で、注ぐの 忘れとったに']};
 var YOISHO_SAY={
-  hi:['天井に 手が 届いたに！','よいしょーっ！ 座布団ごと 浮いたら'],
+  hi:['天井に 手が 届いたに！','よいしょーっ！ 椅子ごと 浮いたら'],
   mid:['ちいと 浮いたに。伸びしろだら','半分 浮いた。残りは 来期に 持ち越しだに'],
   ng:['腰に きた……。先に 準備体操だったに']};
 var OBEKKA_SET=[
@@ -236,7 +240,7 @@ var OBEKKA_SAY={ hi:['「わかっとるねえ！」と 握手されたに','「
 var SHIKAI_LINE=['みなさま','本日は','ようこそ','おいで','くださいました'];
 var SHIKAI_SAY={ hi:['かまずに 言えた！ 朝礼も これで いきたいら','拍手！ 来年は 司会で 食っていくに'],
   mid:['ちょっと かんだけど、笑いは 取れたに','「ほんじつわ」って 言っちゃった。ご愛きょうだら'],
-  ng:['台本を 座布団の 下に 置いてきたに']};
+  ng:['台本が 回転台に のって 向こうへ 行っちゃったに']};
 var AISATSU_LINE='えー、本日は お忙しい中 ありがとう ございます。思い起こせば 創業の ころ、わたくしが まだ 若く……そして あの 不況の 年……さらに 申し上げますと……最後に もう一つ……あと 一つだけ……';
 var AISATSU_SAY={ hi:['ちょうど いい 長さ！ 今日 いちばんの 拍手だに','「いい挨拶だった」って。中身は だれも 覚えとらんに'],
   short:['短い！ いさぎよくて 大好評だら','挨拶が 早いと みんな 笑顔だに'],
@@ -418,22 +422,22 @@ function saveBest(){ try{ localStorage.setItem(LSKEY,JSON.stringify(BEST)); }cat
 var HINT_SEEN=[{},{},{},{}];    // 初めての 芸だけ 説明を 出す（人ごと）
 function newGame(){
   var g={state:'title', t:TUNE.time, clock:0, st:0, score:0, combo:0, maxCombo:0, recent:[],
-    p:{x:160,y:142,f:'D',w:0,sta:1,tired:false,dash:false,stun:0},
+    p:{x:160,y:88,f:'D',w:0,sta:1,tired:false,dash:false,stun:0},
     guests:[], bag:[], spawnCd:0, call:null, sched:[], carry:null, fixes:[], fixed:0, act:null, hint:null,
     stat:[], fl:[], big:null, all:false, jimePts:0, fixPts:0, allPts:0, sleepT:0, msgT:0,
-    h:{x:160,y:212,i:4,w:0}, warn:false, last:-1};
+    h:{x:210,y:130,i:3,w:0}, warn:false, last:-1};
   var i, s, n=0;
   for(i=0;i<8;i++) g.stat.push({n:0,tr:0,hi:0,pts:0});
-  var role=[]; for(i=0;i<24;i++) role.push(i<5?'cust':i<11?'gemba':'any'); shuffle(role);
+  var role=[]; for(i=0;i<20;i++) role.push(i<4?'cust':i<10?'gemba':'any'); shuffle(role);
+  function add(x,y,fy,side,r,o){
+    var q={x:x, y:y, fy:fy, side:side, role:r, req:null, cd:0, beer:0, joy:0,
+      col:r==='cust'?'#2f4a86':r==='gemba'?'#3f9a8a':pick(['#6a5a9a','#6a6a8a','#8a7a4a','#b0603a','#5a7a5a','#4a7a94']),
+      hair:pick(['#2a2024','#3a2a20','#1a1a24','#9a9aa4','#e0e0e0','#5a3a24']), cap:r==='gemba'?'#2a6a5e':null, gl:Math.random()<0.3, bob:Math.random()*6, lift:0}, k;
+    for(k in o) q[k]=o[k]; g.guests.push(q); return q; }
   TBL.forEach(function(t){
-    for(s=-1;s<=1;s+=2) for(i=-1;i<=1;i++){
-      var r=role[n];
-      g.guests.push({x:t.x+i*36, y:t.y+(s<0?-13:16), fy:t.y+(s<0?-6:23), side:s, role:r, req:null, cd:0, beer:0, joy:0,
-        col:r==='cust'?'#2f4a86':r==='gemba'?'#3f9a8a':pick(['#8a5a6a','#6a6a8a','#7a6a4a','#a05a4a','#5a7a5a','#94708a']),
-        hair:pick(['#2a2024','#3a2a20','#1a1a24','#9a9aa4','#e0e0e0','#5a3a24']), cap:r==='gemba'?'#2a6a5e':null, gl:Math.random()<0.3, bob:Math.random()*6, lift:0});
-      n++;
-    }
+    for(s=-1;s<=1;s+=2) for(i=-1;i<=1;i+=2) add(t.x+i*SEATX, t.y+(s<0?-14:17), t.y+(s<0?-9:24), s, role[n++]);
   });
+  STAND.forEach(function(t){ add(t.x,t.y-4,t.y,-1,t.c?'cust':'any',{stand:1,face:t.x<160?1:-1,pair:t.c}); });
   /* 舞台の 呼び出し：司会と 挨拶を 交互に 6回 */
   var a=Math.random()<0.5?SHIKAI:AISATSU, b=SHIKAI+AISATSU-a;
   g.sched=[[7,a],[20,b],[35,a],[49,b],[63,a],[76,b]].map(function(v){ return {t:v[0]+rnd(-1.5,1.5),k:v[1]}; });
@@ -463,6 +467,7 @@ function spawnReq(){
       return k===GENSAN?q.role==='cust':k===TSUGE?q.role==='gemba':true; });
     if(!pool.length){ G.bag.push(k); continue; }
     g=pick(pool);
+    if((k===MEISHI||k===GENSAN)&&Math.random()<0.4){ pool=pool.filter(function(q){ return q.stand; }); if(pool.length) g=pick(pool); }   // 名刺交換と ひそひそ話は 立っている 人が 多め
     var L=k===GENSAN?TUNE.lifeEar:k===TSUGE?TUNE.lifeTsuge:rnd(TUNE.life[0],TUNE.life[1]);
     g.req={k:k,life:L,max:L,prog:0,noisy:false,sh:0,t:0,talk:pick(GENSAN_TALK)};
     return;
@@ -478,7 +483,7 @@ function target(){
   G.guests.forEach(function(g){
     if(!g.req||g.req.k===GENSAN) return;
     if(g.req.k===TSUGE&&G.carry) return;
-    var d=dist(G.p.x,G.p.y-1,g.x,g.y);
+    var d=dist(G.p.x,G.p.y-1,g.x,g.y)-(G.tgt===g?3:0);      // いま ねらっている 人を 優先（ちらつき防止）
     if(d<bd){ bd=d; b=g; }
   });
   return b?{t:'guest',g:b,k:b.req.k}:null;
@@ -665,6 +670,7 @@ function update(dt){
   if(G.t<=0&&!G.act){ startJime(); return; }
   updRoom(dt);
   if(G.act) updAct(dt); else updPlayer(dt);
+  var tg=G.act?null:target(); G.tgt=tg&&tg.g||null;
   updHaizen(dt);
 }
 function idleMsg(){
@@ -717,26 +723,46 @@ function updRoom(dt){
       if(G.msgT<=0.8&&!G.act) talk('工場長「'+r.tr.f+'」<br>現場「言って よかったに。ありがとう！」',2.8); }
   }
 }
+var WL=7, WR=W-7, WT=57, WB=221;
 function hit(x,y){
-  if(x<7||x>W-7||y<54||y>221) return true;
-  for(var i=0;i<BLK.length;i++){ var b=BLK[i]; if(x>b.x0-5&&x<b.x1+5&&y>b.y0-1&&y<b.y1+3) return true; }
+  if(x<WL||x>WR||y<WT||y>WB) return true;
+  for(var i=0;i<OBS.length;i++){ var o=OBS[i], a=(x-o.x)/o.rx, b=(y-o.y)/o.ry; if(a*a+b*b<0.998) return true; }
   return false;
 }
+/* 円卓に 当たったら ふちに 沿って すべらせる。正面から 当たっても 近い方へ 回りこむ */
+function moveTo(p,dx,dy,v){
+  var x=clamp(p.x+dx*v,WL,WR), y=clamp(p.y+dy*v,WT,WB), i, n, o, a, b, d, tx, ty, sg, l, ok=false;
+  for(n=0;n<3&&!ok;n++){
+    ok=true;
+    for(i=0;i<OBS.length;i++){
+      o=OBS[i]; a=(x-o.x)/o.rx; b=(y-o.y)/o.ry; d=Math.sqrt(a*a+b*b);
+      if(d>=1) continue;
+      ok=false;
+      if(n===0){
+        a=(p.x-o.x)/o.rx; b=(p.y-o.y)/o.ry; l=Math.sqrt(a*a+b*b)||1; a/=l; b/=l;
+        tx=-b*o.rx; ty=a*o.ry; l=Math.sqrt(tx*tx+ty*ty); tx/=l; ty/=l;                     // ふちの 向き
+        sg=tx*dx+ty*dy; if(Math.abs(sg)<1e-6) sg=1e-6;
+        l=(sg<0?-1:1)*Math.max(0.5,Math.abs(sg))*v;
+        x=p.x+tx*l; y=p.y+ty*l; a=(x-o.x)/o.rx; b=(y-o.y)/o.ry; d=Math.sqrt(a*a+b*b);
+      }
+      if(d<1.001){ x=o.x+a/d*o.rx*1.001; y=o.y+b/d*o.ry*1.001; }
+    }
+    x=clamp(x,WL,WR); y=clamp(y,WT,WB);
+  }
+  if(!hit(x,y)){ p.x=x; p.y=y; }
+  else if(!hit(p.x+dx*v,p.y)) p.x+=dx*v;
+  else if(!hit(p.x,p.y+dy*v)) p.y+=dy*v;
+}
 function updPlayer(dt){
-  var p=G.p, dx=K.R-K.L, dy=K.D-K.U, l=Math.sqrt(dx*dx+dy*dy), v, nx, ny, mx, my;
+  var p=G.p, dx=K.R-K.L, dy=K.D-K.U, l=Math.sqrt(dx*dx+dy*dy);
   if(p.stun>0){ p.stun-=dt; p.dash=false; return; }
   p.dash=!!(K.B&&l>0&&!p.tired);
   if(p.dash){ p.sta-=TUNE.stUse*dt; if(p.sta<=0){ p.sta=0; p.tired=true; } }
   else { p.sta=Math.min(1,p.sta+TUNE.stRec*dt); if(p.sta>0.35) p.tired=false; }
   if(!l){ p.w=0; return; }
-  v=(p.dash?TUNE.dash:TUNE.walk)*dt; nx=p.x+dx/l*v; ny=p.y+dy/l*v;
   if(dx) p.f=dx<0?'L':'R'; if(dy) p.f=dy<0?'U':'D';
   p.w+=dt*(p.dash?16:10);
-  mx=!hit(nx,p.y); if(mx) p.x=nx;
-  my=!hit(p.x,ny); if(my) p.y=ny;
-  /* 角に ひっかかったら すべらせる */
-  if(!mx&&dx&&!dy){ if(!hit(nx,p.y-7)&&!hit(p.x,p.y-v)) p.y-=v; else if(!hit(nx,p.y+7)&&!hit(p.x,p.y+v)) p.y+=v; }
-  if(!my&&dy&&!dx){ if(!hit(p.x-9,ny)&&!hit(p.x-v,p.y)) p.x-=v; else if(!hit(p.x+9,ny)&&!hit(p.x+v,p.y)) p.x+=v; }
+  moveTo(p,dx/l,dy/l,(p.dash?TUNE.dash:TUNE.walk)*dt);
   if(p.dash&&dist(p.x,p.y,G.h.x,G.h.y)<11){
     p.stun=0.7; p.dash=false; sfx('bump'); flo(p.x,p.y-20,'おっとっと！','#ffffff');
     talk('配膳さん「熱いの 通るだよ〜」<br>すみません、小走りしとったに',2);
@@ -828,68 +854,93 @@ function sponge(x,y,s,t){
   R(-3,-13-j,2,2,'#111'); R(1,-13-j,2,2,'#111'); R(-2,-10-j,4,1,'#111');
   R(-6,-7-j,12,2,'#c8283a');                                     // 幹事の たすき
 }
-/* ---------- 部屋（1回だけ 描いて 使い回す） ---------- */
+/* ---------- 宴会ホール（1回だけ 描いて 使い回す） ---------- */
 var ROOM=null;
+function ell(x,y,rx,ry,c){ cx.fillStyle=c; cx.beginPath(); cx.ellipse(x,y,rx,ry,0,0,7); cx.fill(); }
+function glowAt(x,y,rx,ry,c){ var g=cx.createRadialGradient(0,0,0,0,0,1); g.addColorStop(0,c); g.addColorStop(1,'rgba(255,220,150,0)');
+  cx.save(); cx.translate(x,y); cx.scale(rx,ry); cx.fillStyle=g; cx.fillRect(-1,-1,2,2); cx.restore(); }
 function makeRoom(){
   var c=document.createElement('canvas'), g=c.getContext('2d'), x, y, i, old=cx;
   c.width=W*SC; c.height=H*SC; g.setTransform(SC,0,0,SC,0,0); cx=g;
-  /* 畳 */
-  rect(0,0,W,H,'#b8b06a');
-  for(y=50;y<H;y+=1) rect(0,y,W,0.34,(y%2)?'#aea660':'#c2ba76');
-  for(y=0;y<4;y++) for(x=0;x<5;x++){
-    var px=x*80-((y%2)*40), py=50+y*43;
-    rect(px,py,80,2,'#4a5a34'); rect(px,py,1.6,43,'#4a5a34');
+  /* じゅうたん（えんじに 金の 花もよう） */
+  rect(0,0,W,H,'#8a3c48');
+  for(y=0;y<9;y++) for(x=0;x<15;x++){
+    var px=x*23+(y%2)*11.5, py=62+y*20;
+    rect(px-4,py-0.5,9,1,'#a5584e'); rect(px-0.5,py-3,1,7,'#a5584e'); rect(px-2,py-2,4,4,'#a5584e'); rect(px-1,py-1,2,2,'#c08a54');
+    rect(px+11,py+9.5,1.4,1.4,'#78323e');
   }
-  /* 奥の 壁・ふすま */
-  rect(0,14,W,38,'#e8d8b8'); rect(0,50,W,2,'#6a4426'); rect(0,14,W,3,'#6a4426');
-  for(i=0;i<3;i++){ rect(2+i*26,18,24,32,'#f4ead0'); rect(2+i*26,18,24,1,'#8a6a44'); rect(25+i*26,18,1,32,'#8a6a44'); rect(21+i*26,33,2,4,'#6a4426'); }
-  for(i=0;i<3;i++){ rect(242+i*26,18,24,32,'#f4ead0'); rect(242+i*26,18,24,1,'#8a6a44'); rect(241+i*26,18,1,32,'#8a6a44'); }
-  /* 舞台：金びょうぶ＋幕＋台 */
-  rect(100,14,120,38,'#5a1a24');
-  for(i=0;i<6;i++){ rect(108+i*17.4,22,17,18,(i%2)?'#e8c050':'#d8ac3a'); }
-  for(i=0;i<20;i++){ rect(109+hash(i,2)*100,23+hash(i,5)*15,2,1,'#fff0a0'); }
-  for(i=0;i<12;i++){ rect(100+i*10,14,10,(i%2)?6:4.5,(i%2)?'#c8283a':'#f4f0e8'); }
-  rect(100,14,7,38,'#c8283a'); rect(213,14,7,38,'#c8283a'); rect(102,18,1,34,'#8a1a28'); rect(215,18,1,34,'#8a1a28');
-  rect(107,40,106,8,'#b8783a'); rect(107,40,106,1,'#d89a54'); rect(107,48,106,5,'#7a4a24');
-  rect(133,21.5,54,12.5,'#fff8ea'); rect(133,21.5,54,0.7,'#c8283a'); rect(133,33.3,54,0.7,'#c8283a');
-  txt('忘 年 会',160,31.4,'#c8283a',10,'center');
-  /* 上座の 札・約束の 友だちの 札 */
-  rect(0,222,W,2,'#6a4426');
+  rect(0,52,W,3,'#5e2430'); rect(0,55,W,1,'#c08a54'); rect(0,219,W,1,'#c08a54'); rect(0,220,W,4,'#5e2430');
+  rect(0,55,1,165,'#c08a54'); rect(W-1,55,1,165,'#c08a54');
+  /* 明かりの たまり（シャンデリアの 光） */
+  TBL.forEach(function(t){ glowAt(t.x,t.y+3,62,46,'rgba(255,214,140,.42)'); });
+  glowAt(160,60,70,26,'rgba(255,224,160,.4)');
+  /* 奥の 壁：クリーム色の 壁板と 金の 縁、壁の 明かり */
+  rect(0,14,W,38,'#ecdcc0'); rect(0,14,W,2.4,'#c08a54'); rect(0,48,W,4,'#7a4a30'); rect(0,48,W,0.8,'#c08a54');
+  for(i=0;i<3;i++){
+    [2+i*33,222+i*33].forEach(function(q){ rect(q,20,30,26,'#c8ac7c'); rect(q+0.8,20.8,28.4,24.4,'#f6ead2'); });
+  }
+  /* ステージ：幕・金びょうぶ・台・横看板 */
+  rect(98,14,124,39,'#4a1420');
+  for(i=0;i<6;i++){ rect(107+i*17.7,24,17.3,17,(i%2)?'#ecc656':'#d8ac3a'); rect(107+i*17.7,24,0.8,17,'#a87a24'); }
+  for(i=0;i<26;i++) rect(108+hash(i,2)*103,25+hash(i,5)*14,2,1,'#fff0a0');
+  for(i=0;i<4;i++){ rect(98+i*2.4,14,1.6,39,i%2?'#a81e30':'#c8283a'); rect(212.4+i*2.4,14,1.6,39,i%2?'#a81e30':'#c8283a'); }
+  rect(107,41,106,8,'#b8783a'); rect(107,41,106,1,'#e0a862'); rect(107,49,106,5,'#6a3c20');
+  for(i=0;i<13;i++) rect(109+i*8.2,51,1.6,1.6,'#ffe9a0');
+  rect(150,53,20,3,'#8a5a34'); rect(150,53,20,0.8,'#c89058');
+  rect(108,14.4,104,12.4,'#a87a24'); rect(109,15.2,102,10.8,'#fff8ea'); txt('木曜日の 忘年会',160,24.2,'#c8283a',10.5,'center',98);
   cx=old; ROOM=c;
 }
-function table(t){
-  var x=t.x, y=t.y, i;
-  rect(x-52,y+8,104,3,'rgba(0,0,0,.25)');
-  rect(x-52,y-8,104,16,'#5a2f1c'); rect(x-51,y-7,102,13,'#94542e'); rect(x-51,y-7,102,1,'#b8743e');
-  for(i=-1;i<=1;i++){
-    var px=x+i*36;
-    rect(px-13,y-5,7,5,'#f4f4f0'); rect(px-12,y-4,5,3,i?'#e87a5a':'#f0b0a0');
-    rect(px+8,y-5,3,5,'#ffc83a'); rect(px+8,y-6,3,1,'#fff');
-    rect(px-3,y+1,6,4,'#2a1a1a'); rect(px-2,y+1.6,4,2,i?'#7ab04a':'#ffd86a');
-    rect(px+13,y+1,5,4,'#e8eef4'); rect(px+14,y+2,3,2,'#c85a3a');
-  }
-  rect(x-19,y-4,10,7,'#3a3a44'); rect(x-18,y-3,8,5,'#c8783a'); rect(x-16,y-2,2,2,'#f4f0e0'); rect(x-13,y-1,2,2,'#5a9a3a');
+function chandelier(x,y){
+  var i, b;
+  rect(x-0.4,y-4,0.8,5,'#a87a24'); glowAt(x,y,22,12,'rgba(255,214,110,.75)'); rect(x-11,y+1,22,1.8,'#9a681c'); rect(x-7,y+4,14,1.6,'#9a681c');
+  for(i=-2;i<=2;i++){ b=Math.sin(G.clock*3+i*1.7+x)>0; rect(x+i*4.6-1.6,y-2.6,3.2,3.8,'#9a681c'); rect(x+i*4.6-0.9,y-1.9,1.8,2.8,b?'#ffffff':'#ffe27a'); rect(x+i*4.6-0.5,y+2.6,1,1.4,'#eaf6ff'); }
+  for(i=-1;i<=1;i++){ rect(x+i*4-0.5,y+5.4,1,1.6,'#eaf6ff'); } rect(x-0.6,y+7,1.2,2,b?'#ffffff':'#bfe0f4');
+}
+/* 円卓：白い クロス・回転台・料理・びん・グラス・卓札 */
+function chair(x,y,w){ rect(x-w/2-0.8,y-9,w+1.6,9,'#24101a'); rect(x-w/2,y-8.2,w,7.4,'#f2e6d0'); rect(x-w/2,y-5,w,1.4,'#d8a83a'); }
+function table(t,no){
+  var x=t.x, y=t.y, i, a, px, py;
+  ell(x,y+12,29,14,'rgba(40,10,20,.35)');
+  for(i=-1;i<=1;i+=2){ rect(x+i*30-4.8,y-5,9.6,15,'#24101a'); rect(x+i*30-4,y-4.2,8,13.4,'#e4d6bc'); rect(x+i*32.4-1.2,y-8,3,14,'#24101a'); rect(x+i*32.4-0.4,y-7.2,1.6,12.4,'#f2e6d0'); }   // 横の あいた 椅子
+  ell(x,y+8,27.6,14.6,'#24101a'); ell(x,y+8,26.8,13.8,'#d8d0cc');
+  for(i=-5;i<=5;i++){ var h=13.8*Math.sqrt(1-Math.pow(i*4.6/26.8,2)); rect(x+i*4.6-0.5,y+4,1,4+h-1,'#bcb0b0'); }
+  ell(x,y,27.6,14.8,'#24101a'); ell(x,y,26.8,14,'#ffffff'); ell(x,y+0.6,25.4,12.8,'#f6f2ec');
+  for(i=0;i<8;i++){ a=i*Math.PI/4+0.39; px=x+Math.cos(a)*20.4; py=y+Math.sin(a)*9.8;                 // とり皿と グラス
+    ell(px,py,3.6,2.2,'#c8ccd8'); ell(px,py,2.8,1.6,'#ffffff');
+    rect(px+(px<x?3.4:-5),py-3.4,1.8,3.4,i%3?'#ffc83a':'#8aba4a'); rect(px+(px<x?3.4:-5),py-4,1.8,0.9,'#ffffff'); }
+  ell(x,y+0.9,13.6,7.4,'#7a4a24'); ell(x,y,13.6,7.2,'#c8884a'); ell(x,y,12,6.2,'#dca468');             // 回転台
+  var sp=G?G.clock*0.25+no:no;
+  for(i=0;i<5;i++){ a=sp+i*Math.PI*0.4; px=x+Math.cos(a)*8.6; py=y+Math.sin(a)*4.2;
+    if(i===4){ rect(px-1.2,py-6,2.4,6.4,'#6a3a14'); rect(px-0.6,py-8,1.2,2.4,'#6a3a14'); rect(px-1.2,py-3.6,2.4,2,'#f4e8d0'); }
+    else { ell(px,py,3.6,2.2,'#ffffff'); ell(px,py-0.4,2.4,1.4,['#e8623a','#5aa04a','#f0c040','#c86a4a'][i]); } }
+  rect(x-4.6,y-9.6,9.2,9.8,'#24101a'); rect(x-3.8,y-8.8,7.6,8.2,'#fff8ea'); rect(x-3.8,y-8.8,7.6,1,'#c8283a');   // 卓札
+  txt(String(no),x,y-1.4,'#c8283a',7.6,'center');
 }
 function guestDraw(g){
   var up=g.joy>0?Math.abs(Math.sin(G.clock*12))*2:0, lift=(g.lift||0)*16, slp=G.sleepT>0&&G.state==='play';
   var o={col:g.col,hair:g.hair,cap:g.cap,gl:g.gl,back:g.side>0,tie:g.role==='cust'?'#c83a3a':null};
   o.eye=slp?'close':(g.joy>0||G.state==='jime')?'smile':'dot';
-  if(g.req&&g.req.k===GENSAN){ o.bow=0.35; o.bowDir=Math.sin(G.clock*5+g.bob)>0?1:-1; }
+  if(g.stand) o.look=g.face;
+  if(g.req&&g.req.k===GENSAN){ o.bow=0.35; o.bowDir=g.pair?g.face:Math.sin(G.clock*5+g.bob)>0?1:-1; }
   if(G.jr) o.arms=G.jr.t>0.1&&G.jr.t<1.2;
-  rect(g.x-7,g.fy-2,14,3,lift>1?'rgba(0,0,0,.35)':'#7a3a6a');
-  if(lift>1) rect(g.x-7,g.fy-2-lift,14,3,'#7a3a6a');
+  ell(g.x,g.fy-0.5,8,2.6,'rgba(40,10,20,.38)');
+  if(!g.stand&&g.side<0) rect(g.x-7.4,g.fy-13-lift,14.8,12,'#24101a'), rect(g.x-6.6,g.fy-12.2-lift,13.2,10.4,'#f2e6d0');
   person(g.x,g.fy-1-up-lift,1,o);
+  if(!g.stand&&g.side>0) chair(g.x,g.fy+0.6-lift,11);
+  if(g.stand&&!o.arms){ rect(g.x+g.face*5-1,g.fy-9-up-lift,2.2,3.6,'#ffc83a'); rect(g.x+g.face*5-1,g.fy-9.8-up-lift,2.2,1,'#fff'); }
   if(slp) txtO('z',g.x+5,g.fy-16-((G.clock*8+g.bob*3)%6),'#cfe0ff',8);
   if(g.joy>0){ var h=(2.5-g.joy)*4; txtO('♪',g.x+6,g.fy-17-h,'#ffb0d0',8); }
 }
+function bubY(g){ return g.side<0?g.fy-38:g.fy-37; }
 function bubble(g){
   var r=g.req; if(!r||r.hold) return;
   var fr=isFresh(r.k), same=G.recent.length&&G.recent[G.recent.length-1]===r.k, pop=Math.min(1,r.t*6);
-  var x=g.x-10, y=g.side<0?g.fy-38:g.fy-37, lf=r.life/r.max;
+  var x=g.x-10, y=bubY(g), lf=r.life/r.max;
   if(lf<0.3&&Math.floor(G.clock*8)%2) x+=1;
   y+=(1-pop)*8;
   if(same) cx.globalAlpha=0.65;
   if(!G.act&&Math.abs(G.p.x-g.x)<15&&G.p.y>y&&G.p.y-17<y+18) cx.globalAlpha=0.5;      // 自分が 隠れない ように
+  if(G.tgt===g&&!G.act){ cx.globalAlpha=1; var pz=1.6+Math.abs(Math.sin(G.clock*7))*1.4; rect(x-1-pz,y-1-pz,22+pz*2,20+pz*2,'#ff5a4a'); }   // いま Ａで 話しかける 相手
   rect(x-1,y-1,22,20,'#24101a'); rect(x,y,20,18,fr?'#ffd72e':'#ffffff'); rect(x+1.6,y+1.6,16.8,12.4,'#3a2030');
   rect(g.x-2,y+18,4,2,'#24101a');
   icon(cx,r.k,x+4.5,y+2.3,1);
@@ -902,38 +953,38 @@ function bubble(g){
   }
 }
 function ear(g){   // 聞き耳ゲージ
-  var x=clamp(g.x,60,W-60), y=Math.max(30,(g.side<0?g.fy-38:g.fy-37)-12);
+  var x=clamp(g.x,60,W-60), y=Math.max(30,bubY(g)-12);
   box(x-56,y-9,112,12,'#12303a','#3ae0ff');
   txt('「'+g.req.talk+'」',x,y,"#e0f8ff",8.5,"center",108);
 }
 function drawRoomScene(){
   cx.drawImage(ROOM,0,0,W,H);
   var p=G.p, me=PEOPLE[WHO], a=G.act, i, onStage=a&&!a.g, L=[];
-  /* 左上：約束の 友だち 3人 */
+  chandelier(87,21); chandelier(233,21);
+  /* 左上：約束の 友だち 3人の 円卓 */
   var fx=0; for(i=0;i<4;i++) if(i!==WHO){ person(15+fx*23,44-(G.joyAll?1:0),1,{col:PEOPLE[i].col,hair:PEOPLE[i].hair,tie:'#445',eye:G.sleepT>0?'close':Math.sin(G.clock*1.3+i*2)>0.2?'smile':'dot',arms:!!(G.jr&&G.jr.t<1.2)}); fx++; }
-  rect(2,42,72,9,'#5a2f1c'); rect(3,43,70,6,'#94542e'); rect(12,44,4,4,'#ffc83a'); rect(34,44,6,3,'#f4f4f0'); rect(56,44,4,4,'#8aba4a');
-  /* 右上：社長と 工場長 */
+  sideTable(38);
+  /* 右上：社長と 工場長の 円卓 */
   var glow=!!G.carry;
   person(264,43,1,{col:'#3a3a4a',hair:'#c8c8d0',tie:'#c8a03a',eye:G.sleepT>0?'close':'smile'});
   person(292,43,1,{col:'#3f7a9a',hair:'#3a3a3a',cap:'#2a5a7a',eye:glow?'dot':'smile'});
-  rect(250,42,66,9,'#5a2f1c'); rect(251,43,64,6,'#94542e'); rect(262,44,4,4,'#ffc83a'); rect(276,44,6,3,'#f4f4f0'); rect(292,44,4,4,'#8aba4a');
-  if(glow){ var b=Math.floor(G.clock*5)%2; rect(246,53,74,2,b?'#ffe14a':'#ff9a3a'); }
+  sideTable(278);
+  if(glow){ var b=Math.floor(G.clock*5)%2; cx.lineWidth=2; cx.strokeStyle=b?'#ffe14a':'#ff9a3a'; cx.beginPath(); cx.ellipse(278,46,37,9.5,0,0,7); cx.stroke(); }
   txtO('社長',264,24.5,'#ffffff',7.5,'center'); txtO('工場長',292,24.5,glow?'#ffe14a':'#ffffff',7.5,'center');
   /* 舞台の 上 */
-  sponge(120,48,1,G.clock);
+  sponge(121,46,1,G.clock); rect(112.6,40,16.8,11,'#24101a'); rect(113.4,40.8,15.2,9.4,'#8a5230'); rect(112.6,39.6,16.8,2,'#c89058'); rect(118,43.4,6,4.6,'#ecc656');   // 幹事と 司会台
   if(onStage) person(160,48,1.1,{col:me.col,hair:me.hair,tie:'#c83a3a',band:'#c83a3a',eye:'dot'});
-  rect(168,36,1.4,12,'#555'); rect(167,34,3.4,3.4,'#222');
+  rect(169,35,1.4,12.4,'#444'); rect(166.8,46.6,5.8,1.4,'#333'); rect(167.8,32.4,3.8,3.8,'#1a1a1a'); rect(168.6,33.2,1.2,1.2,'#999');
   if(G.call){
     var ca=ACTS[G.call.k], bl=Math.floor(G.clock*5)%2;
     cx.globalAlpha=0.35+0.2*bl; rect(116,55,88,14,ca.col); cx.globalAlpha=1;
     rect(116,69,88*G.call.life/G.call.max,2,ca.col);
-    box(137,52,46,19,'#3a2030',isFresh(G.call.k)?'#ffd72e':'#ffffff'); icon(cx,G.call.k,140,56,1);
-    txt(ca.nm,154,65,'#fff',10,'left',26);
+
   }
   /* 奥から 手前へ */
-  TBL.forEach(function(t){ L.push({y:t.y+8,f:function(){ table(t); }}); });
+  TBL.forEach(function(t,i){ L.push({y:t.y+12,f:function(){ table(t,i+1); }}); });
   G.guests.forEach(function(g){ L.push({y:g.fy+(g.side<0?0:0.1),f:function(){ guestDraw(g); }}); });
-  L.push({y:G.h.y,f:function(){ var h=G.h; person(h.x,h.y,1,{col:'#c86a8a',hair:'#3a2a2a',cap:'#f4f0f4',walk:h.w}); rect(h.x-8,h.y-11,16,2,'#5a2f1c'); rect(h.x-6,h.y-14,5,3,'#f4f4f0'); rect(h.x+1,h.y-14,5,3,'#e87a5a'); }});
+  L.push({y:G.h.y,f:function(){ var h=G.h; person(h.x,h.y,1,{col:'#2a2a34',hair:'#3a2a2a',tie:'#1a1a1a',walk:h.w}); rect(h.x-9,h.y-11.6,18,3.2,'#24101a'); rect(h.x-8,h.y-11,16,2,'#d0d8e4'); rect(h.x-6,h.y-14,5,3,'#f4f4f0'); rect(h.x+1,h.y-14,5,3,'#e87a5a'); }});
   if(!onStage) L.push({y:p.y,f:function(){
     var o={col:me.col,hair:me.hair,tie:'#c83a3a',band:'#c83a3a',back:p.f==='U'&&!a,walk:p.w,look:p.f==='L'?-1:p.f==='R'?1:0,eye:p.stun>0?'close':'dot'};
     rect(p.x-6,p.y-1,12,3,'rgba(0,0,0,.3)');
@@ -942,6 +993,10 @@ function drawRoomScene(){
   }});
   L.sort(function(u,v){ return u.y-v.y; });
   for(i=0;i<L.length;i++) L[i].f();
+  if(G.call&&(a||Math.abs(p.x-160)>=29||p.y>=88)){ ca=ACTS[G.call.k];
+    box(137,52,46,19,'#3a2030',isFresh(G.call.k)?'#ffd72e':'#ffffff'); icon(cx,G.call.k,140,56,1);
+    txt(ca.nm,154,65,'#fff',10,'left',26);
+    cx.globalAlpha=1; }
   for(i=0;i<G.guests.length;i++) bubble(G.guests[i]);
   if(G.state!=='play') return;
   /* 自分の 目印・小走りの 息・運んでいる 困りごと */
@@ -969,6 +1024,12 @@ function drawRoomScene(){
 }
 function tri(x,y,r){ cx.beginPath(); cx.moveTo(x-r,y-r); cx.lineTo(x+r,y-r); cx.lineTo(x,y); cx.closePath(); cx.fill(); }
 function tri2(r){ cx.beginPath(); cx.moveTo(0,-r); cx.lineTo(r,r*0.8); cx.lineTo(-r,r*0.8); cx.closePath(); cx.fill(); }
+
+function sideTable(x){   // 壁ぎわの 円卓（手前の ふちだけ 見える）
+  ell(x,47,36.8,7.6,'#24101a'); ell(x,47,36,6.8,'#d8d0cc'); ell(x,44.6,36,6,'#ffffff');
+  ell(x,44.4,11,2.6,'#dca468'); ell(x-4,44,3,1.4,'#e8623a'); ell(x+4,44,3,1.4,'#5aa04a');
+  rect(x-24,41.6,2.4,4.4,'#ffc83a'); rect(x-24,40.8,2.4,1,'#fff'); rect(x+22,41.6,2.4,4.4,'#ffc83a'); rect(x+22,40.8,2.4,1,'#fff'); rect(x+16,39.4,2.4,6,'#6a3a14');
+}
 
 /* ---------- 芸の 窓 ---------- */
 var PW=236, PH=96;
@@ -1006,7 +1067,7 @@ function drawPanel(){
     guide='Ａ 連打！';
     var up=(run?a.h:a.q>=0.8?1:a.q)*30, wob=run&&a.h>0.05?Math.sin(a.t*30)*1.2:0;
     rect(x+3,y+17,PW-6,3,'#b8783a'); gl.eye=a.h>0.4?'smile':'dot'; gl.arms=a.h>0.6;
-    rect(cxx-22,gy-2-up*1.0,44,6,'#7a3a6a'); person(cxx+wob,gy-2-up,2,gl);
+    rect(cxx-15,gy-26-up,30,25,'#24101a'); rect(cxx-13.6,gy-24.6-up,27.2,22,'#f2e6d0'); rect(cxx-13.6,gy-20-up,27.2,2.4,'#d8a83a'); person(cxx+wob,gy-3-up,2,gl); rect(cxx-15,gy-3-up,30,4,'#24101a'); rect(cxx-13.6,gy-2.4-up,27.2,2.2,'#d8a83a'); rect(cxx-13,gy+1-up,2.4,5,'#24101a'); rect(cxx+10.6,gy+1-up,2.4,5,'#24101a');
     mine.arms=true; person(cxx-58,gy+2,2,mine);
     for(i=0;i<3;i++) if(a.h>0.1) rect(cxx-12+i*12,gy+3-up+Math.random()*up*0.7,2,5,'#ff8ac8');
     box(x+PW-32,y+23,16,66,'#e8d8b8','#24101a'); rect(x+PW-30.5,y+87.5-63*a.h,13,63*a.h,'#ff5aa8');
@@ -1163,8 +1224,8 @@ function title(){
 function setWho(w,quiet){ WHO=w; if(!quiet) sfx('sel'); eachSel('#vin .p',function(n,i){ n.classList.toggle('on',i===WHO); }); }
 
 /* ---------- 称号 ---------- */
-var RANKS=[[7500,'宴会の 神様'],[6000,'伝説の 幹事長'],[4500,'宴会部長'],[3000,'二次会の エース'],[1800,'座布団の 運び手'],[800,'乾杯の 練習生'],[0,'おしぼり 見習い']];
-var NICK=['名刺 在庫切れの','おしぼり 片手の','座布団 浮かせる','ほめ言葉の 仕入れ王','マイクを はなさん','「最後に」が 口ぐせの','耳だけ 大きい','現場の 味方'];
+var RANKS=[[7500,'宴会の 神様'],[6000,'伝説の 幹事長'],[4500,'宴会部長'],[3000,'二次会の エース'],[1800,'円卓の 渡り鳥'],[800,'乾杯の 練習生'],[0,'おしぼり 見習い']];
+var NICK=['名刺 在庫切れの','おしぼり 片手の','椅子ごと 浮かせる','ほめ言葉の 仕入れ王','マイクを はなさん','「最後に」が 口ぐせの','耳だけ 大きい','現場の 味方'];
 function rankName(s){ for(var i=0;i<RANKS.length;i++) if(s>=RANKS[i][0]) return RANKS[i][1]; return RANKS[RANKS.length-1][1]; }
 function nickOf(){
   var b=-1, v=0, i; for(i=0;i<8;i++) if(G.stat[i].n>0&&G.stat[i].pts>v){ v=G.stat[i].pts; b=i; }
