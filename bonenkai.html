@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>木曜日の忘年会 — 木曜の野望</title>
+<link rel="icon" href="data:image/svg+xml,<svg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%2011%2011%22%20shape-rendering=%22crispEdges%22><path%20fill=%22%23DA7756%22%20d=%22M2%201h1v1h-1zM8%201h1v1h-1zM3%202h1v1h-1zM7%202h1v1h-1zM2%203h7v1h-7zM1%204h2v1h-2zM4%204h3v1h-3zM8%204h2v1h-2zM0%205h11v1h-11zM0%206h1v1h-1zM2%206h7v1h-7zM10%206h1v1h-1zM0%207h1v1h-1zM2%207h1v1h-1zM8%207h1v1h-1zM10%207h1v1h-1zM3%208h2v1h-2zM6%208h2v1h-2z%22/><path%20fill=%22%231A1A22%22%20d=%22M3%204h1v1h-1zM7%204h1v1h-1z%22/></svg>">
+<style>
+/* スクロール・タップ拡大は 絶対に させない（ゲーム画面は 全面 touch-action:none） */
+*{box-sizing:border-box;margin:0;padding:0;touch-action:none;}
+html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;
+  background:#1c0a12;color:#fff0e0;
+  font-family:'MS Gothic','Osaka-Mono','Hiragino Kaku Gothic ProN',monospace;
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;}
+body{display:flex;justify-content:center;}
+#wrap{width:100%;max-width:520px;height:100%;height:100dvh;
+  padding:calc(6px + env(safe-area-inset-top)) 6px calc(10px + env(safe-area-inset-bottom));overflow:hidden;
+  display:flex;flex-direction:column;
+  background:linear-gradient(#1c0a12 0%,#3a1220 60%,#5a1f24 100%);}
+#g{display:block;width:100%;height:auto;image-rendering:pixelated;flex:none;
+  border:2px solid #ffb03a;border-radius:8px;box-shadow:0 0 10px rgba(255,176,58,.45);background:#000;}
+#msg{height:42px;margin:6px 0 2px;font-size:12.5px;line-height:1.6;color:#ffe6c8;text-align:center;flex:none;overflow:hidden;}
+#msg i{display:none;}
+/* ── ファミコン式コントローラー（左＝十字キー／右＝Ａ・Ｂ） ── */
+#ctrl{flex:1;display:flex;align-items:center;justify-content:space-between;padding:0 4px 4px;min-height:0;}
+#dpad{position:relative;width:min(46vw,200px);height:min(46vw,200px);flex:none;}
+#dpad .arm{position:absolute;background:#2a0f18;border:2px solid #ffd28a;color:#ffe14a;
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+  box-shadow:0 0 8px rgba(255,210,138,.35);}
+#dpad .u{left:33.3%;top:0;width:33.4%;height:36%;border-radius:10px 10px 0 0;border-bottom:none;}
+#dpad .d{left:33.3%;bottom:0;width:33.4%;height:36%;border-radius:0 0 10px 10px;border-top:none;}
+#dpad .l{left:0;top:33.3%;width:36%;height:33.4%;border-radius:10px 0 0 10px;border-right:none;}
+#dpad .r{right:0;top:33.3%;width:36%;height:33.4%;border-radius:0 10px 10px 0;border-left:none;}
+#dpad .c{left:33.3%;top:33.3%;width:33.4%;height:33.4%;background:#2a0f18;position:absolute;}
+#dpad .c:after{content:'';position:absolute;left:30%;top:30%;width:40%;height:40%;border-radius:50%;background:#4a1f28;}
+#dpad .arm.on{background:#7a2f34;color:#fff;}
+#ab{position:relative;width:min(44vw,190px);height:min(40vw,170px);flex:none;}
+.btn{position:absolute;width:46%;aspect-ratio:1;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+  font-size:24px;font-weight:bold;color:#fff;border:3px solid #ff7a6a;background:#5a1220;
+  box-shadow:0 0 12px rgba(255,122,106,.5),inset 0 -4px 0 rgba(0,0,0,.35);}
+.btn small{font-size:10px;font-weight:normal;color:#ffd8c8;margin-top:1px;}
+.btn.a{right:2%;top:4%;}
+.btn.b{left:2%;bottom:4%;border-color:#7ad0ff;background:#12304a;box-shadow:0 0 12px rgba(122,208,255,.45),inset 0 -4px 0 rgba(0,0,0,.35);}
+.btn.b small{color:#c8f0ff;}
+.btn.on{transform:translateY(2px);filter:brightness(1.4);}
+/* 横持ちの スマホ：画面の 両わきに コントローラー */
+@media (orientation:landscape) and (max-height:500px){
+  #wrap{max-width:none;align-items:center;padding:4px;position:relative;}
+  #g{width:auto;height:calc(100dvh - 42px);}
+  #msg{height:22px;margin:4px 0 0;white-space:nowrap;}
+  #msg br{display:none;} #msg i{display:inline;}
+  #ctrl{position:absolute;inset:0;padding:0 calc(6px + env(safe-area-inset-left)) 14px;pointer-events:none;align-items:flex-end;}
+  #dpad,#ab{pointer-events:auto;width:min(21vw,170px);height:min(21vw,170px);opacity:.9;}
+}
+#veil{position:fixed;inset:0;background:rgba(28,10,18,.95);z-index:9;display:flex;
+  align-items:center;justify-content:center;padding:8px;}
+#veil.hide{display:none;}
+#vbox{max-width:430px;width:100%;max-height:98vh;max-height:calc(100dvh - 16px);display:flex;flex-direction:column;
+  border:2px solid #ffb03a;border-radius:8px;background:#220c14;box-shadow:0 0 14px rgba(255,176,58,.45);}
+#vin,#vin *{touch-action:pan-y;}
+#vin{overflow-y:auto;padding:9px 11px 6px;font-size:12.5px;line-height:1.55;min-height:0;}
+#vft{flex:none;padding:6px 11px 9px;display:flex;gap:8px;}
+#vin h2{font-size:21px;text-align:center;letter-spacing:3px;color:#ffe14a;text-shadow:2px 2px 0 #b3262a;line-height:1.35;}
+#vin .sub{text-align:center;color:#ffb88a;font-size:11px;}
+#vin .hd{color:#7ad0ff;text-align:center;letter-spacing:1px;margin:6px 0 3px;font-size:12px;}
+#vin .who{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;}
+#vin .p{border:2px solid #5a2a34;border-radius:6px;text-align:center;padding:3px 0;cursor:pointer;font-size:12px;line-height:1.35;background:#1a0810;}
+#vin .p.on{border-color:#ffe14a;background:#4a1a24;}
+#vin .p small{display:block;font-size:10px;color:#c8a898;}
+#vin .p canvas{display:block;margin:0 auto;width:40px;height:40px;image-rendering:pixelated;}
+#vin .acts{display:grid;grid-template-columns:22px 1fr;gap:3px 7px;align-items:center;font-size:11.5px;line-height:1.35;}
+#vin .acts canvas{width:22px;height:22px;image-rendering:pixelated;display:block;}
+#vin td canvas{width:15px;height:15px;display:inline-block;vertical-align:-3px;margin-right:5px;image-rendering:pixelated;}
+#vin .note{font-size:11px;color:#ffd8b8;line-height:1.5;margin-top:5px;}
+#vin .rank{font-size:26px;color:#ffe14a;text-align:center;letter-spacing:2px;line-height:1.3;}
+#vin .ttl{text-align:center;color:#ff9a8a;font-size:15px;line-height:1.4;}
+#vin table{width:100%;font-size:12px;border-collapse:collapse;margin:3px 0 4px;}
+#vin td,#vin th{border-bottom:1px solid #4a2430;padding:1px 4px;}
+#vin th{color:#7ad0ff;font-weight:normal;text-align:left;}
+#vin td.n,#vin th.n{text-align:right;white-space:nowrap;}
+#vin td.n{color:#ffe14a;}
+#vin tr.me td{background:#4a1a24;}
+#vin .say{font-size:12px;color:#ffe6c8;line-height:1.6;}
+#vin .sp{color:#f0d050;}
+#vin .clr{display:block;margin:6px auto 0;background:none;border:1px solid #5a2a34;border-radius:4px;color:#a88878;font:inherit;font-size:10.5px;padding:3px 10px;cursor:pointer;}
+.big{flex:1;padding:10px 4px;background:#5a1220;border:2px solid #ffe14a;border-radius:8px;
+  color:#ffe14a;font-size:15px;letter-spacing:1px;cursor:pointer;font-family:inherit;}
+.big.s{border-color:#7ad0ff;background:#12304a;color:#d8f0ff;font-size:13px;}
+#crt{position:fixed;inset:0;z-index:20;pointer-events:none;
+  background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.09) 2px 3px);}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="g" width="960" height="720"></canvas>
+  <div id="msg"></div>
+  <div id="ctrl">
+    <div id="dpad">
+      <div class="arm u">▲</div><div class="arm d">▼</div>
+      <div class="arm l">◀</div><div class="arm r">▶</div>
+      <div class="c"></div>
+    </div>
+    <div id="ab">
+      <div class="btn b" data-k="B">B<small>小走り</small></div>
+      <div class="btn a" data-k="A">A<small>やる</small></div>
+    </div>
+  </div>
+</div>
+<div id="veil"><div id="vbox"><div id="vin"></div><div id="vft"></div></div></div>
+<div id="crt"></div>
+
+<script>
+"use strict";
+/* =========================================================================
+   木曜日の忘年会 — 木曜の野望（プロト）
+   OHMAMA SOFT / 木曜日の迷宮 番外。単一HTML・バニラJS・依存なし。
+   宴会場を 上から見て 歩きまわり、90秒で「宴会の八芸」を いくつ こなせるかを 競う。
+   -------------------------------------------------------------------------
+   ・十字キー＝歩く　Ｂ（押しっぱなし）＝小走り　Ａ＝やる
+   ・八芸：名刺交換／お酌／よいしょ／おべっか／司会／挨拶／減産の情報／告げ口
+   ・ちがう芸を つづけると コンボ（得点の倍率）が 上がる。同じ芸の 連続は 1倍に 戻る
+   ・八芸を ぜんぶ やると ボーナス。失敗しても コンボが 半分に なるだけ（ゲームオーバー なし）
+   ・約束戦士4人から 1人えらぶ（能力は 同じ）。自己ベストは この端末に 残る
+   調整する所：ACTS（基本点）／TUNE（時間・速さ）／J（判定の きびしさ）
+   ========================================================================= */
+
+var W=320, H=240, SC=3;
+var cv=document.getElementById('g'), cx=cv.getContext('2d');
+cx.imageSmoothingEnabled=false;
+var K={L:0,R:0,U:0,D:0,A:0,B:0};
+var G=null, WHO=3, VEIL_ON=false, VEIL_A=null, VEIL_DIR=null, VEIL_AT=0;
+function el(id){ return document.getElementById(id); }
+var MSG='';
+function say(s){ if(s!==MSG){ MSG=s; el('msg').innerHTML=s.replace('<br>','<br><i>　</i>'); } }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function rnd(a,b){ return a+Math.random()*(b-a); }
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function dist(ax,ay,bx,by){ var dx=bx-ax, dy=by-ay; return Math.sqrt(dx*dx+dy*dy); }
+function shuffle(a){ var i,j,t; for(i=a.length-1;i>0;i--){ j=Math.floor(Math.random()*(i+1)); t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function hash(n,k){ var x=Math.sin(n*12.9898+k*78.233)*43758.5453; return x-Math.floor(x); }
+function comma(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,','); }
+
+/* ---------- 約束戦士 4人（能力は ぜんぶ 同じ） ---------- */
+var PEOPLE=[
+  {nm:'佐藤',     call:'佐藤さん',     col:'#ff9a4a', hair:'#2a2024'},
+  {nm:'岩田',     call:'岩田君',       col:'#4ab0ff', hair:'#3a2a20'},
+  {nm:'高林',     call:'高林君',       col:'#c86aff', hair:'#1a1a24'},
+  {nm:'ミヤカワ', call:'ミヤカワくん', col:'#ffe14a', hair:'#2a2a2a'}
+];
+
+/* ---------- 宴会の 八芸 ---------- */
+var MEISHI=0, OSHAKU=1, YOISHO=2, OBEKKA=3, SHIKAI=4, AISATSU=5, GENSAN=6, TSUGE=7;
+var ACTS=[
+  {nm:'名刺交換',   base:90,  col:'#6ac0ff', how:'名刺が まん中で 重なったら <b>Ａ</b>',
+   hint:['ふたりの 名刺が','まん中で 重なったら Ａ！']},
+  {nm:'お酌',       base:110, col:'#ffb03a', how:'<b>Ａ</b>を 押しつづけ、線の 所で はなす',
+   hint:['Ａを 押しっぱなしで 注ぐ','線の 所で はなす！']},
+  {nm:'よいしょ',   base:100, col:'#ff8ac8', how:'<b>Ａ</b>を 連打。お客さんが 浮く',
+   hint:['Ａを 連打！','天井まで 持ち上げるだに']},
+  {nm:'おべっか',   base:120, col:'#d09aff', how:'話に 合う ほめ言葉を <b>◀▶</b>で えらんで <b>Ａ</b>',
+   hint:['◀▶で えらんで Ａ','相手の 話に 合う ほめ言葉を']},
+  {nm:'司会',       base:140, col:'#ff6a6a', how:'呼ばれたら 舞台へ。<b>矢印</b>を 順番に',
+   hint:['出てくる 矢印の とおりに','十字キーを 押す！']},
+  {nm:'挨拶',       base:130, col:'#5ae89a', how:'舞台で 話して、ほどよい 長さで <b>Ａ</b>',
+   hint:['緑の 所で Ａ「以上！」','長いと みんな 寝ちゃうに']},
+  {nm:'減産の情報', base:120, col:'#a8dce8', how:'ひそひそ話の そばに いる。小走り×',
+   hint:['そばに いるだけで 耳に 入る','小走り（Ｂ）は ばれるに！']},
+  {nm:'告げ口',     base:140, col:'#ffd0a0', how:'現場の 困りごとを <b>工場長</b>の 席へ 届ける',
+   hint:['現場の 困りごとを 預かった！','右上の 工場長へ 急いで 届ける']}
+];
+/* 11×11 の アイコン（# ＝芸の色、w＝白、k＝黒、y＝黄、r＝赤） */
+var ICON=[
+ ['...........','...........','wwwwwwwwwww','w.........w','w.kkkk.##.w','w......##.w','w.kkkkk...w','w.........w','wwwwwwwwwww','...........','...........'],
+ ['.wwwwww....','wwwwwwww...','wyyyyyywww.','.yywyyy..w.','.yywyyy..w.','.yywyyy..w.','.yywyyy..w.','.yyyyyywww.','.yyyyyy....','.kkkkkk....','...........'],
+ ['.....#.....','....###....','...#####...','..#######..','.#########.','....###....','....###....','....###....','...........','.wwwwwwwww.','..w.....w..'],
+ ['.wwwwwwwww.','wwwwwwwwwww','ww##ww##www','w########ww','w########ww','ww######www','www####wwww','wwww##wwwww','.wwwwwwwww.','..ww.......','..w........'],
+ ['......www..','.....wkwkw.','.....kwkww.','.....wkwkw.','....##www..','...###.....','..###......','.###.......','###........','##.........','...........'],
+ ['....www....','...wwwww...','...wwwww...','....www....','..#######..','.#########.','kkkkkkkkkkk','kwwwwwwwwwk','.kwkkkkkwk.','.kwwwwwwwk.','.kkkkkkkkk.'],
+ ['w..........','w##........','w.##.......','w..##......','w...##.##..','w....####..','w.....#.##.','w........##','w......####','wwwwwwwwwww','...........'],
+ ['.....ww..w.','....ww..ww.','....ww.www.','....wwwwww.','...wwwwww..','..wwww.....','.wwww...rr.','wwww....rr.','www.....rr.','.w.........','........rr.']
+];
+var COLS={w:'#ffffff',k:'#4a343c',y:'#ffc83a',r:'#ff4a4a'};
+
+/* ---------- 調整値 ---------- */
+var TUNE={ time:90, walk:64, dash:112, stUse:0.55, stRec:0.42, reach:25, ear:36,
+  life:[14,18], lifeEar:13, lifeTsuge:15, carry:13, callLife:13,
+  multStep:0.15, comboMax:10, allBonus:500, fixBonus:30, recent:4 };
+var J={ meishi:[0.06,0.13,0.23], pour:[0.045,0.09], jime:[0.07,0.16,0.34] };
+
+/* ---------- 間取り ---------- */
+var TBL=[{x:82,y:104},{x:238,y:104},{x:82,y:176},{x:238,y:176}];
+var BLK=[{x0:102,x1:218,y0:0,y1:51},{x0:246,x1:320,y0:0,y1:53},{x0:0,x1:76,y0:0,y1:53}];
+TBL.forEach(function(t){ BLK.push({x0:t.x-54,x1:t.x+54,y0:t.y-20,y1:t.y+23}); });
+var VIP={x:278,y:47}, STG={x:160,y:52};
+var WAY=[[160,142],[14,142],[14,212],[160,212],[306,212],[306,142]];   // 配膳さんの 道順
+
+/* ---------- せりふ（遠州弁。人を 下げず、自分たちで 笑う） ---------- */
+var DRINK=[
+  {nm:'ビール',       col:'#ffc83a', foam:1, say:'ちょっとで いいで、頼むに'},
+  {nm:'お茶',         col:'#8aba4a', foam:0, say:'わし 車だで、お茶で 頼むに'},
+  {nm:'みかんジュース', col:'#ff9a2a', foam:0, say:'ジュースが いちばん うまいら'},
+  {nm:'ウーロン茶',   col:'#b0683a', foam:0, say:'明日 早いで、ウーロン茶な'},
+  {nm:'お水',         col:'#9ad8ff', foam:0, say:'お水 もらえると 助かるやぁ'}
+];
+var MEISHI_SAY={
+  hi:['角度まで ぴったり。長年の たまものだに','きれいな 名刺交換だら。研修の お手本だに'],
+  mid:['ちょっと ずれたけど、気持ちは 伝わったに','おじぎ 2回 しちゃった。ていねいで ええら'],
+  ng:['おでこ ごっつんこ。……痛いけど 仲良くなったに','あわてて 自分の 名刺を 引っこめちゃったに']};
+var OSHAKU_SAY={
+  hi:['ぴったり！ 見積もりも これくらい 合うと ええに','線 どおり。検査 合格だら'],
+  mid:['まあまあだに。公差の 中だら','ちいと ずれたけど、喜んでもらえたに'],
+  lo:['ありゃ、少なかったら。遠慮の かたまりだに','おっとっと。おしぼり、おしぼり！','入れすぎちゃった。ほどほどが いちばんだに'],
+  ng:['話に 夢中で、注ぐの 忘れとったに']};
+var YOISHO_SAY={
+  hi:['天井に 手が 届いたに！','よいしょーっ！ 座布団ごと 浮いたら'],
+  mid:['ちいと 浮いたに。伸びしろだら','半分 浮いた。残りは 来期に 持ち越しだに'],
+  ng:['腰に きた……。先に 準備体操だったに']};
+var OBEKKA_SET=[
+  {q:'最近 ゴルフ 始めてねえ', a:['素振りが プロみたいだに','甘みが ちがうら','かしこい 顔しとるに']},
+  {q:'庭で みかん 作っとるだよ', a:['甘いのは 腕が ええでだら','歌手かと 思ったに','スイングが きれいだに']},
+  {q:'孫が 生まれただよ', a:['目もとが そっくりだら','ゆで加減が ええに','よく 飛ぶら']},
+  {q:'カラオケ 好きでねえ', a:['あの こぶし、しびれるに','肥料が ええだかねえ','寸法 ぴったりだに']},
+  {q:'犬を 飼い始めただよ', a:['飼い主に 似て かしこいら','よく 冷えとるら','納期 どおりだに']},
+  {q:'そばを 打っとるだよ', a:['店 出せる コシだに','音程が 完ぺきだら','毛なみが ええら']},
+  {q:'工場 きれいに しただよ', a:['床に 顔が 映るら','だしが きいとるに','声が よく 通るら']},
+  {q:'釣りに はまっとってねえ', a:['海も 待っとるに','花まで 咲いとるら','のどごしが ええに']},
+  {q:'毎朝 歩いとるだよ', a:['足どりが 軽いわけだに','網の 目が 細かいら','香りが ええに']},
+  {q:'新しい 機械 入れただよ', a:['先見の 明だに','塩かげんが ええら','お手が 上手だに']},
+  {q:'写真を 習っとるだよ', a:['光の つかまえ方が ええに','コシが あるら','大漁だに']},
+  {q:'コーヒーに こっとってね', a:['香りで 目が 覚めたに','球筋が ええら','毛づやが ええに']}
+];
+var OBEKKA_SAY={ hi:['「わかっとるねえ！」と 握手されたに','「もう、うまいだもんで」と うれしそうだに'],
+  ng:['「……何の 話？」と 言われたに。人の 話は よく 聞くだに','話題を まちがえた。準備が 8割だら']};
+var SHIKAI_LINE=['みなさま','本日は','ようこそ','おいで','くださいました'];
+var SHIKAI_SAY={ hi:['かまずに 言えた！ 朝礼も これで いきたいら','拍手！ 来年は 司会で 食っていくに'],
+  mid:['ちょっと かんだけど、笑いは 取れたに','「ほんじつわ」って 言っちゃった。ご愛きょうだら'],
+  ng:['台本を 座布団の 下に 置いてきたに']};
+var AISATSU_LINE='えー、本日は お忙しい中 ありがとう ございます。思い起こせば 創業の ころ、わたくしが まだ 若く……そして あの 不況の 年……さらに 申し上げますと……最後に もう一つ……あと 一つだけ……';
+var AISATSU_SAY={ hi:['ちょうど いい 長さ！ 今日 いちばんの 拍手だに','「いい挨拶だった」って。中身は だれも 覚えとらんに'],
+  short:['短い！ いさぎよくて 大好評だら','挨拶が 早いと みんな 笑顔だに'],
+  tiny:['「以上！」……名前くらい 言えば よかったに'],
+  long:['ちいと 長かった。自覚は あるだに……','後ろの 席が 舟を こぎ始めたに'],
+  ng:['全員 お休みに なりました。……朝礼も 見直すに']};
+var GENSAN_TALK=['来月の 内示が……','年明け、ちいと……','在庫が だぶついて……','ラインを 一本……','春先までは……'];
+var GENSAN_SAY=['減産の 気配！ 早めに 段取り 替えれるに','早く わかれば 手は 打てるら。休みも 組み直すに','聞いといて よかった。材料の 注文、待った 待った！'];
+var TROUBLE=[
+  {q:'3号機から 変な 音が するだよ', f:'軸受け、新しいのに 換えたに'},
+  {q:'通路の 電球が 切れかけとるだよ', f:'ぜんぶ 明るいのに 換えたに'},
+  {q:'台車の 車輪が 重いだよ', f:'油を さして すいすいだに'},
+  {q:'休憩室の ポットが ぬるいだよ', f:'新しい ポット 入れたに'},
+  {q:'棚の 字が 小さくて 読めんだよ', f:'大きい 字で 貼り直したに'},
+  {q:'冬は 手もとが 冷えるだよ', f:'足もとに ヒーター 置いたに'},
+  {q:'治具の ネジが すぐ ゆるむだよ', f:'ゆるまん ネジに 換えたに'},
+  {q:'雨の 日に 入口が すべるだよ', f:'すべり止め 敷いたに'}
+];
+var TSUGE_SAY=['「よく 言ってくれた！ すぐ 直すに」','「気づかんかった。教えてくれて ありがとう」','「そりゃ 困っとったら。すぐ 手配するに」'];
+var CHEER=[['段取りが ええに','堅実だら'],['その 調子じゃん！','いけいけだら！'],['見積もり以上だに','やるずら！'],['やらまいか！','ええ 動きだに！']];
+
+/* =========================================================================
+   音（WebAudio合成・外部ファイルなし）
+   ========================================================================= */
+var AC=null, MEDIA_UNLOCKED=false;
+function unlockMedia(){
+  /* iPhoneのサイレントスイッチ対策：無音の<audio>をループ再生して メディア再生扱いにする */
+  if(MEDIA_UNLOCKED) return;
+  try{
+    var sr=8000, n=800;
+    var buf=new ArrayBuffer(44+n), v=new DataView(buf);
+    function ws(o,s){ for(var i=0;i<s.length;i++) v.setUint8(o+i,s.charCodeAt(i)); }
+    ws(0,'RIFF'); v.setUint32(4,36+n,true); ws(8,'WAVE'); ws(12,'fmt ');
+    v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+    v.setUint32(24,sr,true); v.setUint32(28,sr,true); v.setUint16(32,1,true); v.setUint16(34,8,true);
+    ws(36,'data'); v.setUint32(40,n,true);
+    for(var i2=0;i2<n;i2++) v.setUint8(44+i2,128);
+    var a=document.createElement('audio');
+    a.src=URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
+    a.loop=true; a.volume=0.01; a.setAttribute('playsinline','');
+    var pr=a.play();
+    if(pr&&pr.then) pr.then(function(){ MEDIA_UNLOCKED=true; }).catch(function(){});
+  }catch(e){}
+}
+function initAudio(){
+  unlockMedia();
+  if(AC){ try{ if(AC.state==='suspended') AC.resume(); }catch(e){} return; }
+  try{ var C=window.AudioContext||window.webkitAudioContext; if(C) AC=new C(); }catch(e){ AC=null; }
+}
+function tone(f0,f1,dur,vol,type,at){
+  if(!AC) return;
+  try{
+    var t=at||AC.currentTime;
+    var o=AC.createOscillator(), g=AC.createGain();
+    o.type=type||'square';
+    o.frequency.setValueAtTime(f0,t);
+    if(f1) o.frequency.exponentialRampToValueAtTime(f1,t+dur);
+    g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+dur+0.02);
+  }catch(e){}
+}
+function noise(dur,vol,f0,f1,at){
+  if(!AC) return;
+  try{
+    var t=at||AC.currentTime, sr=AC.sampleRate, len=Math.floor(sr*dur);
+    var buf=AC.createBuffer(1,len,sr), d=buf.getChannelData(0), i;
+    for(i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,1.3);
+    var s=AC.createBufferSource(); s.buffer=buf;
+    var lp=AC.createBiquadFilter(); lp.type='lowpass';
+    lp.frequency.setValueAtTime(f0,t); lp.frequency.exponentialRampToValueAtTime(f1,t+dur);
+    var g=AC.createGain(); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+    s.connect(lp); lp.connect(g); g.connect(AC.destination); s.start(t);
+  }catch(e){}
+}
+function sfx(k,n){
+  var t=AC?AC.currentTime:0, i, a;
+  if(k==='tick') tone(1300,0,0.03,0.05,'square');
+  else if(k==='sel') tone(660,880,0.06,0.07,'square');
+  else if(k==='open'){ tone(520,0,0.05,0.07,'square',t); tone(780,0,0.07,0.07,'square',t+0.05); }
+  else if(k==='mash') tone(360+(n||0)*60,420+(n||0)*70,0.05,0.08,'square');
+  else if(k==='hi'){ a=[659,880,1175,1319]; for(i=0;i<4;i++) tone(a[i]*Math.pow(1.04,n||0),0,0.11,0.085,'square',t+i*0.055); }
+  else if(k==='mid'){ tone(659,0,0.09,0.08,'square',t); tone(880,0,0.14,0.08,'square',t+0.08); }
+  else if(k==='lo') tone(520,0,0.12,0.08,'triangle',t);
+  else if(k==='ng'){ tone(330,0,0.1,0.08,'triangle',t); tone(247,0,0.2,0.09,'triangle',t+0.11); }
+  else if(k==='call'){ tone(988,0,0.22,0.08,'triangle',t); tone(784,0,0.22,0.08,'triangle',t+0.2); tone(988,0,0.3,0.08,'triangle',t+0.4); }
+  else if(k==='bump'){ noise(0.12,0.35,900,200); tone(200,110,0.12,0.1,'triangle'); }
+  else if(k==='pour') tone(480+(n||0)*700,0,0.05,0.04,'sine');
+  else if(k==='fix'){ a=[784,988,1319]; for(i=0;i<3;i++) tone(a[i],0,0.14,0.07,'triangle',t+i*0.09); }
+  else if(k==='all'){ a=[523,659,784,1047,784,1047,1319,1568]; for(i=0;i<a.length;i++) tone(a[i],0,0.16,0.09,'square',t+i*0.09); }
+  else if(k==='clap'){ noise(0.09,0.9,7000,1500,t); noise(0.2,0.35,3000,500,t+0.02); }
+  else if(k==='applause'){ for(i=0;i<22;i++) noise(0.05,0.22,6000,1800,t+i*0.055+Math.random()*0.03); }
+  else if(k==='iyo') tone(420,760,0.9,0.1,'sawtooth');
+}
+/* ---------- BGM：先読みスケジューラ（300msごとに 先の 1.2秒ぶんだけ 予約） ----------
+   オリジナルの 宴会囃子ふう（ヨナ抜き・ニ長調・8小節）。残り15秒で テンポが 上がる。
+   style：'enkai'（宴会中）／'hansei'（反省会・しずか） */
+var BGM=null, BGMst=null, BGMtm=null;
+var MEL=[ 74,0,78,81,83,0,81,78,  81,0,78,76,74,0,-1,76,  78,78,0,76,74,0,71,74,  76,0,78,0,76,0,-1,0,
+          81,0,83,81,86,0,83,0,   81,83,81,78,76,0,-1,78, 74,0,76,78,81,78,76,71,  74,0,74,0,74,0,-1,0 ];
+var CHD=[38,38,43,45,38,43,45,38];
+function fqM(m){ return 440*Math.pow(2,(m-69)/12); }
+function bgmOsc(t,m,dur,vol,type){
+  var o=AC.createOscillator(), g=AC.createGain();
+  o.type=type; o.frequency.value=fqM(m);
+  g.gain.setValueAtTime(vol,t); g.gain.setValueAtTime(vol,t+dur*0.5); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  o.connect(g); g.connect(BGMst.master); o.start(t); o.stop(t+dur+0.02);
+}
+function bgmNoise(t,dur,hpf,vol){
+  var s=AC.createBufferSource(); s.buffer=BGMst.hb;
+  var f=AC.createBiquadFilter(); f.type='highpass'; f.frequency.value=hpf;
+  var g=AC.createGain(); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  s.connect(f); f.connect(g); g.connect(BGMst.master); s.start(t); s.stop(t+dur+0.02);
+}
+function bgmDrum(t,f0,vol){
+  var o=AC.createOscillator(), g=AC.createGain();
+  o.type='sine'; o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(f0*0.4,t+0.13);
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(0.001,t+0.2);
+  o.connect(g); g.connect(BGMst.master); o.start(t); o.stop(t+0.22);
+}
+function bgmStep(i,t,e8){
+  var st=BGMst.style, m=MEL[i], pos=i%8, rt=CHD[Math.floor(i/8)], j=1;
+  if(m>0){
+    while(MEL[(i+j)%64]===0 && j<4) j++;
+    if(st==='hansei') bgmOsc(t,m-12,e8*j*0.95,0.10,'triangle');
+    else { bgmOsc(t,m,e8*j*0.75,0.055,'square'); if(pos%4===0) bgmOsc(t,m-12,e8*j*0.6,0.03,'square'); }
+  }
+  if(pos%4===0) bgmOsc(t,rt,e8*1.7,0.22,'triangle');
+  if(pos%4===2) bgmOsc(t,rt+7,e8*1.4,0.15,'triangle');
+  if(st==='enkai'){
+    if(pos===0||pos===3||pos===4) bgmDrum(t,150,0.45);
+    if(pos===2||pos===6) bgmNoise(t,0.05,3000,0.14);
+    if(pos===7) bgmNoise(t,0.03,7000,0.08);
+  }else if(pos===0) bgmDrum(t,120,0.2);
+}
+function bgmTick(){
+  if(!AC||!BGMst) return;
+  try{
+    var guard=0;
+    if(BGMst.nt<AC.currentTime-0.3) BGMst.nt=AC.currentTime+0.05;   // 裏に 回って 遅れた ぶんは 捨てる
+    while(BGMst.nt<AC.currentTime+1.2 && guard++<40){
+      var e8=30/BGMst.bpm;
+      bgmStep(BGMst.step%64,BGMst.nt,e8);
+      BGMst.nt+=e8; BGMst.step++;
+    }
+  }catch(e){}
+}
+function bgmStart(style){
+  if(!AC) return;
+  try{
+    if(AC.state==='suspended') AC.resume();
+    bgmStop();
+    var master=AC.createGain(); master.gain.value=0.24; master.connect(AC.destination);
+    BGM=master;
+    var hb=AC.createBuffer(1,Math.floor(AC.sampleRate*0.15),AC.sampleRate), hd=hb.getChannelData(0), i;
+    for(i=0;i<hd.length;i++) hd[i]=(Math.random()*2-1);
+    BGMst={style:style, master:master, hb:hb, nt:AC.currentTime+0.1, step:0, bpm:style==='hansei'?84:136};
+    bgmTick(); BGMtm=setInterval(bgmTick,300);
+  }catch(e){}
+}
+function bgmStop(){
+  if(BGMtm){ clearInterval(BGMtm); BGMtm=null; }
+  BGMst=null;
+  if(BGM){ try{ BGM.gain.setTargetAtTime(0.0001,AC.currentTime,0.06); }catch(e){} BGM=null; }
+}
+
+/* =========================================================================
+   記録（この端末の中だけ。使えない環境でも 遊べる）
+   ========================================================================= */
+var LSKEY='mokuyou_bonenkai_best_v1', BEST=[0,0,0,0];
+function loadBest(){
+  try{ var a=JSON.parse(localStorage.getItem(LSKEY)||'null');
+    if(a&&a.length===4) BEST=a.map(function(v){ v=Math.floor(+v); return v>0&&v<1e6?v:0; }); }catch(e){}
+}
+function saveBest(){ try{ localStorage.setItem(LSKEY,JSON.stringify(BEST)); }catch(e){} }
+
+/* =========================================================================
+   ゲーム本体
+   ========================================================================= */
+var HINT_SEEN=[{},{},{},{}];    // 初めての 芸だけ 説明を 出す（人ごと）
+function newGame(){
+  var g={state:'title', t:TUNE.time, clock:0, st:0, score:0, combo:0, maxCombo:0, recent:[],
+    p:{x:160,y:142,f:'D',w:0,sta:1,tired:false,dash:false,stun:0},
+    guests:[], bag:[], spawnCd:0, call:null, sched:[], carry:null, fixes:[], fixed:0, act:null, hint:null,
+    stat:[], fl:[], big:null, all:false, jimePts:0, fixPts:0, allPts:0, sleepT:0, msgT:0,
+    h:{x:160,y:212,i:4,w:0}, warn:false, last:-1};
+  var i, s, n=0;
+  for(i=0;i<8;i++) g.stat.push({n:0,tr:0,hi:0,pts:0});
+  var role=[]; for(i=0;i<24;i++) role.push(i<5?'cust':i<11?'gemba':'any'); shuffle(role);
+  TBL.forEach(function(t){
+    for(s=-1;s<=1;s+=2) for(i=-1;i<=1;i++){
+      var r=role[n];
+      g.guests.push({x:t.x+i*36, y:t.y+(s<0?-13:16), fy:t.y+(s<0?-6:23), side:s, role:r, req:null, cd:0, beer:0, joy:0,
+        col:r==='cust'?'#2f4a86':r==='gemba'?'#3f9a8a':pick(['#8a5a6a','#6a6a8a','#7a6a4a','#a05a4a','#5a7a5a','#94708a']),
+        hair:pick(['#2a2024','#3a2a20','#1a1a24','#9a9aa4','#e0e0e0','#5a3a24']), cap:r==='gemba'?'#2a6a5e':null, gl:Math.random()<0.3, bob:Math.random()*6, lift:0});
+      n++;
+    }
+  });
+  /* 舞台の 呼び出し：司会と 挨拶を 交互に 6回 */
+  var a=Math.random()<0.5?SHIKAI:AISATSU, b=SHIKAI+AISATSU-a;
+  g.sched=[[7,a],[20,b],[35,a],[49,b],[63,a],[76,b]].map(function(v){ return {t:v[0]+rnd(-1.5,1.5),k:v[1]}; });
+  return g;
+}
+function startGame(){
+  initAudio(); hideVeil();
+  G=newGame(); G.state='ready';
+  K.L=K.R=K.U=K.D=K.A=K.B=0; DQ_LAST=null;
+  bgmStart('enkai'); sfx('call');
+  say('幹事 スポンジマン「'+PEOPLE[WHO].call+'、今夜は 頼むに」<br>ふきだしの 出とる 人の そばで Ａ だに');
+}
+function flo(x,y,s,c,big){ G.fl.push({x:clamp(x,36,W-36),y:Math.max(30,y),s:s,c:c,t:0,b:big}); }
+function talk(s,t){ say(s); G.msgT=t||2.6; }
+
+/* ---------- お客さんの 要望 ---------- */
+function reqs(){ return G.guests.filter(function(g){ return g.req; }); }
+function spawnReq(){
+  var rs=reqs(), tries, k, pool, g;
+  function cnt(kk){ return rs.filter(function(r){ return r.req.k===kk; }).length; }
+  for(tries=0;tries<6;tries++){
+    if(!G.bag.length) G.bag=shuffle([MEISHI,OSHAKU,YOISHO,OBEKKA,GENSAN,TSUGE]);
+    k=G.bag.shift();
+    if((k===TSUGE&&(G.carry||cnt(TSUGE)))||(k===GENSAN&&cnt(GENSAN))||cnt(k)>=2){ G.bag.push(k); continue; }
+    pool=G.guests.filter(function(q){
+      if(q.req||q.cd>0) return false;
+      return k===GENSAN?q.role==='cust':k===TSUGE?q.role==='gemba':true; });
+    if(!pool.length){ G.bag.push(k); continue; }
+    g=pick(pool);
+    var L=k===GENSAN?TUNE.lifeEar:k===TSUGE?TUNE.lifeTsuge:rnd(TUNE.life[0],TUNE.life[1]);
+    g.req={k:k,life:L,max:L,prog:0,noisy:false,sh:0,t:0,talk:pick(GENSAN_TALK)};
+    return;
+  }
+}
+/* ---------- いま Ａで できる こと ---------- */
+function inStage(){ return Math.abs(G.p.x-STG.x)<46 && G.p.y<70; }
+function inVip(){ return dist(G.p.x,G.p.y,VIP.x,VIP.y+8)<30; }
+function target(){
+  if(G.carry&&inVip()) return {t:'vip'};
+  if(G.call&&inStage()) return {t:'stage',k:G.call.k};
+  var b=null, bd=TUNE.reach;
+  G.guests.forEach(function(g){
+    if(!g.req||g.req.k===GENSAN) return;
+    if(g.req.k===TSUGE&&G.carry) return;
+    var d=dist(G.p.x,G.p.y-1,g.x,g.y);
+    if(d<bd){ bd=d; b=g; }
+  });
+  return b?{t:'guest',g:b,k:b.req.k}:null;
+}
+function showHint(k){ if(HINT_SEEN[WHO][k]) return; HINT_SEEN[WHO][k]=1; G.hint={k:k,t:0}; }
+
+/* ---------- 芸を 始める ---------- */
+function startAct(k,g){
+  var a={k:k,g:g,t:0,ph:'run',q:0,rt:0,note:''}, i, n, pr, c;
+  G.p.dash=false;
+  if(k===MEISHI) a.T=rnd(0.8,1.25);
+  else if(k===OSHAKU){
+    a.d=(g.beer>0||Math.random()<0.5)?DRINK[1+Math.floor(Math.random()*4)]:DRINK[0];   // ビールは 1人 1回まで
+    if(a.d===DRINK[0]) g.beer++;
+    a.line=rnd(0.58,0.84); a.rate=rnd(0.5,0.72); a.lev=0; a.pt=0; }
+  else if(k===YOISHO) a.h=a.n=0;
+  else if(k===OBEKKA){
+    i=Math.floor(Math.random()*OBEKKA_SET.length); if(i===G.last) i=(i+1)%OBEKKA_SET.length; G.last=i;
+    a.s=OBEKKA_SET[i]; a.o=shuffle([0,1,2]); a.c=1; }
+  else if(k===SHIKAI){
+    a.seq=[]; a.i=0; a.err=0; a.lock=0;
+    n=G.t<45?5:4; pr=DQ_LAST||'U';                // 直前と 同じ 向きは 続けない（指を すべらせても 入る）
+    for(i=0;i<n;i++){ do{ c=pick(['L','R','U','D']); }while(c===pr); a.seq.push(c); pr=c; } }
+  else if(k===AISATSU){ a.p=0; a.v=rnd(0.19,0.27); }
+  if(g) g.req.hold=true; else G.call=null;
+  G.act=a; sfx('open'); showHint(k);
+}
+function pickUp(g){
+  var tr=pick(TROUBLE);
+  G.carry={t:TUNE.carry,max:TUNE.carry,tr:tr,g:g};
+  g.req=null; g.cd=8; sfx('open');
+  talk('現場「'+tr.q+'」<br>右上の 工場長の 席へ 届けて Ａ！',4);
+  showHint(TSUGE);
+}
+function deliver(){
+  var c=G.carry, q=c.t>5?1:c.t>2.2?0.8:0.6;
+  G.carry=null; G.fixed++;
+  G.fixes.push({t:4.5,g:c.g,tr:c.tr});
+  award(TSUGE,q,VIP.x,VIP.y+22,'工場長'+pick(TSUGE_SAY));
+}
+
+/* ---------- 採点 ---------- */
+function mult(){ return 1+TUNE.multStep*(Math.max(1,G.combo)-1); }
+function isFresh(k){ return G.recent.indexOf(k)<0; }
+function award(k,q,x,y,line){
+  var s=G.stat[k], r=G.recent, pts, o;
+  s.tr++;
+  if(q<=0.25){
+    G.combo=Math.floor(G.combo/2); sfx('ng');
+    flo(x,y-12,'ざんねん','#b8c8e8'); if(line) talk(ACTS[k].nm+'：'+line,2.6);
+    return;
+  }
+  if(r.length&&r[r.length-1]===k) G.combo=1;
+  else if(isFresh(k)) G.combo=Math.min(TUNE.comboMax,G.combo+1);
+  if(G.combo<1) G.combo=1;
+  r.push(k); if(r.length>TUNE.recent) r.shift();
+  if(G.combo>G.maxCombo) G.maxCombo=G.combo;
+  pts=Math.round(ACTS[k].base*q*mult()/5)*5;
+  G.score+=pts; s.n++; s.pts+=pts; if(q>=1) s.hi++;
+  flo(x,y-12,(q>=1?'◎':q>=0.7?'○':'△')+'+'+pts,q>=1?'#ffe14a':'#ffffff',q>=1);
+  sfx(q>=1?'hi':q>=0.7?'mid':'lo',G.combo);
+  if(line){
+    if(G.combo>=4&&Math.random()<0.35&&line.length<24){ o=(WHO+1+Math.floor(Math.random()*3))%4;
+      line+='<br><span style="color:'+PEOPLE[o].col+'">'+PEOPLE[o].nm+'「'+pick(CHEER[o])+'」</span>'; }
+    talk(ACTS[k].nm+'：'+line,2.8);
+  }
+  if(!G.all && G.stat.every(function(v){ return v.n>0; })){
+    G.all=true; G.allPts=TUNE.allBonus; G.score+=TUNE.allBonus;
+    G.big={s:'八芸 達成！ +'+TUNE.allBonus,t:0}; sfx('all'); sfx('applause');
+  }
+}
+function finish(q,note,line){
+  var a=G.act; if(!a||a.ph!=='run') return;
+  a.ph='res'; a.rt=0; a.q=q; a.note=note;
+  if(a.g){ a.g.req=null; a.g.cd=6; a.g.joy=q>0.25?2.2:0; a.g.lift=0; }
+  if(a.k===AISATSU) G.sleepT=q<=0.35?2.5:0;
+  award(a.k,q,a.g?a.g.x:STG.x,a.g?a.g.y-4:STG.y+16,line);
+  if((a.k===SHIKAI||a.k===AISATSU)&&q>=0.8) sfx('applause');
+}
+
+/* ---------- ボタン ---------- */
+function pressA(){
+  K.A=1;
+  if(VEIL_ON){ if(VEIL_A&&Date.now()-VEIL_AT>900) VEIL_A(); return; }   // 連打の なごりで 画面を 飛ばさない
+  if(!G) return;
+  if(G.hint){ if(G.hint.t>0.45) G.hint=null; return; }
+  if(G.state==='jime'){ jimePress(); return; }
+  if(G.state!=='play') return;
+  var a=G.act, e, q, p, t;
+  if(a){
+    if(a.ph!=='run') return;
+    if(a.k===MEISHI){
+      if(a.t<0.2) return;
+      e=Math.abs(a.t-a.T);
+      q=e<J.meishi[0]?1:e<J.meishi[1]?0.8:e<J.meishi[2]?0.55:0;
+      finish(q,q>=1?'ぴったり！':q>0?(a.t<a.T?'ちょい早い':'ちょい遅い'):(a.t<a.T?'早すぎ！':'遅すぎ！'),
+        pick(q>=1?MEISHI_SAY.hi:q>0?MEISHI_SAY.mid:MEISHI_SAY.ng));
+    }
+    else if(a.k===YOISHO){
+      a.h=Math.min(1,a.h+0.1); a.n++; a.g.lift=a.h; sfx('mash',a.n);
+      if(a.h>=0.999) finish(a.t<2.4?1:0.8,a.t<2.4?'天井 到達！':'浮いた！',pick(YOISHO_SAY.hi));
+    }
+    else if(a.k===OBEKKA){
+      if(a.t<0.3) return;
+      if(a.o[a.c]===0) finish(a.t<3.2?1:0.8,'ごきげん！',pick(OBEKKA_SAY.hi));
+      else finish(0,'……え？',pick(OBEKKA_SAY.ng));
+    }
+    else if(a.k===AISATSU){
+      if(a.t<0.35) return;
+      p=a.p;
+      if(p<0.2) finish(0.45,'早っ！',AISATSU_SAY.tiny[0]);
+      else if(p<0.45) finish(0.8,'短くて 好評！',pick(AISATSU_SAY.short));
+      else if(p<=0.55) finish(1,'名スピーチ！',pick(AISATSU_SAY.hi));
+      else if(p<=0.74) finish(0.6,'ちょっと 長い',pick(AISATSU_SAY.long));
+      else finish(0.35,'長い……',pick(AISATSU_SAY.long));
+    }
+    return;
+  }
+  if(G.p.stun>0) return;
+  t=target(); if(!t) return;
+  if(t.t==='vip') deliver();
+  else if(t.t==='stage') startAct(t.k,null);
+  else if(t.k===TSUGE) pickUp(t.g);
+  else startAct(t.k,t.g);
+}
+function releaseA(){ K.A=0; }
+function pressB(){ K.B=1; }
+function releaseB(){ K.B=0; }
+/* 十字キーの「押した」を 1回ずつ 受け取る（司会・おべっか 用） */
+var DQ_LAST=null;
+function onDir(d){
+  if(VEIL_ON){ if(VEIL_DIR) VEIL_DIR(d); return; }
+  if(!G||G.state!=='play'||G.hint) return;
+  var a=G.act, q; if(!a||a.ph!=='run') return;
+  if(a.k===OBEKKA){
+    a.c=(d==='L'||d==='U')?(a.c+2)%3:(a.c+1)%3; sfx('tick');
+  }else if(a.k===SHIKAI){
+    if(a.lock>0) return;
+    if(d===a.seq[a.i]){
+      a.i++; sfx('mash',a.i*2);
+      if(a.i>=a.seq.length){
+        q=a.err===0?(a.t<3?1:0.85):a.err===1?0.65:0.45;
+        finish(q,q>=1?'名司会！':a.err?'かんだ！':'よし！',pick(a.err?SHIKAI_SAY.mid:SHIKAI_SAY.hi));
+      }
+    }else{ a.err++; a.lock=0.3; sfx('bump'); }
+  }
+}
+
+/* ---------- 中締め（一本締め） ---------- */
+function startJime(){
+  G.state='jime'; G.st=0; G.jT=rnd(2.5,2.9); G.jr=null; G.carry=null; G.call=null; G.iyo=false;
+  G.guests.forEach(function(g){ g.req=null; });
+  G.fixes.forEach(function(f){ G.fixPts+=TUNE.fixBonus; G.score+=TUNE.fixBonus; f.g.joy=3; }); G.fixes=[];   // 届けた ぶんは 必ず 直る
+  bgmStop(); say('幹事 スポンジマン「宴も たけなわですが 中締めだに！」<br>輪が 重なったら Ａで 一本締め！');
+}
+function jimePress(){
+  if(G.jr||G.st<1.6) return;       // 連打の なごりは 受け取らない
+  var e=Math.abs(G.st-G.jT), p=e<J.jime[0]?200:e<J.jime[1]?120:e<J.jime[2]?60:20;
+  G.jr={p:p,t:0,s:p===200?'ぴったり 一本締め！':p>=120?'きれいに そろった！':p>=60?'だいたい そろった':'ばらばら……でも 笑顔'};
+  G.jimePts=p; G.score+=p;
+  sfx('clap'); if(p>=60) sfx('applause');
+}
+
+/* ---------- 毎フレームの 進行 ---------- */
+function update(dt){
+  G.clock+=dt;
+  var i;
+  for(i=G.fl.length-1;i>=0;i--){ G.fl[i].t+=dt; if(G.fl[i].t>1.3) G.fl.splice(i,1); }
+  if(G.big){ G.big.t+=dt; if(G.big.t>1.8) G.big=null; }
+  if(G.state==='ready'){ G.st+=dt; if(G.st>1.7){ G.state='play'; G.st=0; sfx('hi'); } return; }
+  if(G.state==='jime'){
+    G.st+=dt;
+    if(!G.iyo&&G.st>G.jT-1){ G.iyo=true; sfx('iyo'); }
+    if(!G.jr&&G.st>G.jT+0.5){ G.jr={p:0,t:0,s:'手を 打ちそびれた……'}; sfx('clap'); }
+    if(G.jr){ G.jr.t+=dt; if(G.jr.t>1.5) finalScreen(); }
+    return;
+  }
+  if(G.state!=='play') return;
+  if(G.hint){ G.hint.t+=dt; if(G.hint.t>3.4) G.hint=null; return; }   // 説明中は 時計も 止まる
+  G.t=Math.max(0,G.t-dt);
+  if(!G.warn&&G.t<=15){ G.warn=true; if(BGMst) BGMst.bpm=164; talk('幹事 スポンジマン「中締めまで あと 15秒だに！」',2.5); }
+  if(G.msgT>0) G.msgT-=dt; else idleMsg();
+  if(G.sleepT>0) G.sleepT-=dt;
+  if(G.t<=0&&!G.act){ startJime(); return; }
+  updRoom(dt);
+  if(G.act) updAct(dt); else updPlayer(dt);
+  updHaizen(dt);
+}
+function idleMsg(){
+  if(G.act){ say('<b style="color:'+ACTS[G.act.k].col+'">'+ACTS[G.act.k].nm+'</b><br>'+ACTS[G.act.k].hint.join(' ')); return; }
+  var t=target();
+  if(t&&t.t==='vip') say('<b style="color:#ffe14a">Ａ：工場長に 届ける</b>');
+  else if(t) say('<b style="color:'+ACTS[t.k].col+'">Ａ：'+ACTS[t.k].nm+'</b><br>'+ACTS[t.k].how);
+  else if(G.carry) say('現場「'+G.carry.tr.q+'」<br>右上の <b style="color:#ffe14a">工場長</b>の 席へ 届けて Ａ！');
+  else if(G.call) say('幹事「<b style="color:'+ACTS[G.call.k].col+'">'+ACTS[G.call.k].nm+'</b>、頼むに！」<br>上の まん中、舞台の 前で Ａ');
+  else say('ふきだしの 人の そばへ 行って Ａ<br><b style="color:#ffe14a">金色の ふきだし</b>＝コンボが のびる 芸');
+}
+function updRoom(dt){
+  var el0=TUNE.time-G.t, n=0, g, i, r, want, near, s;
+  for(i=0;i<G.guests.length;i++){
+    g=G.guests[i];
+    if(g.cd>0) g.cd-=dt;
+    if(g.joy>0) g.joy-=dt;
+    r=g.req; if(!r) continue;
+    n++; r.t+=dt;
+    if(r.k===GENSAN){
+      near=!G.act&&dist(G.p.x,G.p.y-1,g.x,g.y)<TUNE.ear;
+      r.near=near; if(r.sh>0) r.sh-=dt;
+      if(near){
+        if(!HINT_SEEN[WHO][GENSAN]){ showHint(GENSAN); return; }
+        if(G.p.dash){ r.prog=Math.max(0,r.prog-dt*0.8); if(r.sh<=0){ flo(g.x,g.y-22,'しーっ','#a8dce8'); r.sh=1; } if(r.prog>0.1) r.noisy=true; }
+        else r.prog+=dt/1.9;
+        if(r.prog>=1){ g.req=null; g.cd=7; award(GENSAN,r.noisy?0.75:1,g.x,g.y-4,pick(GENSAN_SAY)); continue; }
+        if(!G.p.dash) continue;                                   // 聞いている 間は 話が 続く
+      }else r.prog=Math.max(0,r.prog-dt*0.1);
+    }
+    if(r.hold) continue;
+    r.life-=dt;
+    if(r.life<=0){ if(r.k===GENSAN&&r.prog>0.15) G.stat[GENSAN].tr++; g.req=null; g.cd=5; }   // 待ちきれず おしまい（減点は なし）
+  }
+  G.spawnCd-=dt;
+  want=el0<2?3:G.t<25?6:5;
+  if(n<want&&G.spawnCd<=0&&G.t>3){ spawnReq(); G.spawnCd=n<3?0.25:0.7; }
+  /* 舞台の 呼び出し */
+  if(G.call){ G.call.life-=dt; if(G.call.life<=0) G.call=null; }
+  if(!G.call&&G.sched.length&&el0>=G.sched[0].t&&!(G.act&&!G.act.g)){
+    s=G.sched.shift(); G.call={k:s.k,life:TUNE.callLife,max:TUNE.callLife};
+    sfx('call'); talk('幹事 スポンジマン「'+PEOPLE[WHO].call+'、<b style="color:'+ACTS[s.k].col+'">'+ACTS[s.k].nm+'</b> 頼むに！」<br>上の まん中、舞台の 前で Ａ',3);
+  }
+  /* 告げ口：時間切れと「直った」 */
+  if(G.carry&&!G.act){ G.carry.t-=dt; if(G.carry.t<=0){ G.carry=null; award(TSUGE,0,G.p.x,G.p.y-8,'言いそびれた……。明日 朝イチで 言うに'); } }
+  for(i=G.fixes.length-1;i>=0;i--){
+    r=G.fixes[i]; r.t-=dt;
+    if(r.t<=0){ G.fixes.splice(i,1); G.fixPts+=TUNE.fixBonus; G.score+=TUNE.fixBonus; r.g.joy=3; sfx('fix');
+      flo(r.g.x,r.g.y-14,'直った！+'+TUNE.fixBonus,'#7affc0');
+      if(G.msgT<=0.8&&!G.act) talk('工場長「'+r.tr.f+'」<br>現場「言って よかったに。ありがとう！」',2.8); }
+  }
+}
+function hit(x,y){
+  if(x<7||x>W-7||y<54||y>221) return true;
+  for(var i=0;i<BLK.length;i++){ var b=BLK[i]; if(x>b.x0-5&&x<b.x1+5&&y>b.y0-1&&y<b.y1+3) return true; }
+  return false;
+}
+function updPlayer(dt){
+  var p=G.p, dx=K.R-K.L, dy=K.D-K.U, l=Math.sqrt(dx*dx+dy*dy), v, nx, ny, mx, my;
+  if(p.stun>0){ p.stun-=dt; p.dash=false; return; }
+  p.dash=!!(K.B&&l>0&&!p.tired);
+  if(p.dash){ p.sta-=TUNE.stUse*dt; if(p.sta<=0){ p.sta=0; p.tired=true; } }
+  else { p.sta=Math.min(1,p.sta+TUNE.stRec*dt); if(p.sta>0.35) p.tired=false; }
+  if(!l){ p.w=0; return; }
+  v=(p.dash?TUNE.dash:TUNE.walk)*dt; nx=p.x+dx/l*v; ny=p.y+dy/l*v;
+  if(dx) p.f=dx<0?'L':'R'; if(dy) p.f=dy<0?'U':'D';
+  p.w+=dt*(p.dash?16:10);
+  mx=!hit(nx,p.y); if(mx) p.x=nx;
+  my=!hit(p.x,ny); if(my) p.y=ny;
+  /* 角に ひっかかったら すべらせる */
+  if(!mx&&dx&&!dy){ if(!hit(nx,p.y-7)&&!hit(p.x,p.y-v)) p.y-=v; else if(!hit(nx,p.y+7)&&!hit(p.x,p.y+v)) p.y+=v; }
+  if(!my&&dy&&!dx){ if(!hit(p.x-9,ny)&&!hit(p.x-v,p.y)) p.x-=v; else if(!hit(p.x+9,ny)&&!hit(p.x+v,p.y)) p.x+=v; }
+  if(p.dash&&dist(p.x,p.y,G.h.x,G.h.y)<11){
+    p.stun=0.7; p.dash=false; sfx('bump'); flo(p.x,p.y-20,'おっとっと！','#ffffff');
+    talk('配膳さん「熱いの 通るだよ〜」<br>すみません、小走りしとったに',2);
+  }
+}
+function updHaizen(dt){
+  var h=G.h, w=WAY[h.i], d=dist(h.x,h.y,w[0],w[1]), v;
+  if(dist(h.x,h.y,G.p.x,G.p.y)<13&&!G.p.dash) return;      // 歩きの 人には 道を ゆずる
+  if(d<1){ h.i=(h.i+1)%WAY.length; return; }
+  v=Math.min(d,24*dt); h.x+=(w[0]-h.x)/d*v; h.y+=(w[1]-h.y)/d*v; h.w+=dt*7;
+}
+function updAct(dt){
+  var a=G.act, d, e;
+  if(a.ph==='res'){ a.rt+=dt; if(a.rt>0.5) G.act=null; return; }
+  a.t+=dt;
+  if(a.k===MEISHI){ if(a.t>a.T+0.4) finish(0,'……あれ？',pick(MEISHI_SAY.ng)); }
+  else if(a.k===OSHAKU){
+    if(K.A&&a.t>0.25){ a.lev+=a.rate*dt; a.pt-=dt; if(a.pt<=0){ a.pt=0.07; sfx('pour',a.lev); } }
+    else if(a.lev>0.06){
+      d=a.lev-a.line; e=Math.abs(d);
+      if(e<=J.pour[0]) finish(1,'ぴったり！',pick(OSHAKU_SAY.hi));
+      else if(e<=J.pour[1]) finish(0.8,'いい感じ',pick(OSHAKU_SAY.mid));
+      else if(d<0) finish(d>-0.25?0.5:0.3,'ちょい 少ない',OSHAKU_SAY.lo[0]);
+      else finish(d<0.16?0.5:0.3,'入れすぎ！',OSHAKU_SAY.lo[2]);
+    }
+    if(a.lev>=1.04) finish(0.3,'こぼれた！',OSHAKU_SAY.lo[1]);
+    else if(a.lev<=0.06&&a.t>4) finish(0,'注ぎそびれた',OSHAKU_SAY.ng[0]);
+  }
+  else if(a.k===YOISHO){
+    a.h=Math.max(0,a.h-0.11*dt); a.g.lift=a.h;
+    if(a.t>3) finish(a.h>=0.6?0.6:a.h>=0.3?0.4:0,a.h>=0.3?'ちょい浮き':'びくとも しない',pick(a.h>=0.3?YOISHO_SAY.mid:YOISHO_SAY.ng));
+  }
+  else if(a.k===OBEKKA){ if(a.t>6) finish(0,'言葉が 出ない',pick(OBEKKA_SAY.ng)); }
+  else if(a.k===SHIKAI){ if(a.lock>0) a.lock-=dt; if(a.t>5.5){ e=a.i>=a.seq.length/2; finish(e?0.3:0,'時間切れ',e?SHIKAI_SAY.mid[0]:SHIKAI_SAY.ng[0]); } }
+  else if(a.k===AISATSU){ a.p=a.v*(a.t+0.15*a.t*a.t); if(a.p>=1) finish(0,'ぐうぐう……',AISATSU_SAY.ng[0]); }
+}
+
+/* =========================================================================
+   描画（論理 320×240 を 3倍の 細かさで 描く＝文字が つぶれない）
+   ========================================================================= */
+function rect(x,y,w,h,c){ cx.fillStyle=c; cx.fillRect(x,y,w,h); }
+var FONT='"MS Gothic","Osaka-Mono","Hiragino Kaku Gothic ProN",monospace';
+/* 文字：mw を こえる ときは 自動で 小さく する（はみ出し防止） */
+function txt(s,x,y,c,sz,al,mw){
+  cx.font='bold '+sz+'px '+FONT;
+  if(mw){ var w=cx.measureText(s).width; if(w>mw) cx.font='bold '+(sz*mw/w)+'px '+FONT; }
+  cx.textAlign=al||'left'; cx.fillStyle=c; cx.fillText(s,x,y); cx.textAlign='left';
+}
+function txtO(s,x,y,c,sz,al,mw,oc){   // ふちどり文字
+  cx.font='bold '+sz+'px '+FONT;
+  if(mw){ var w=cx.measureText(s).width; if(w>mw) cx.font='bold '+(sz*mw/w)+'px '+FONT; }
+  cx.textAlign=al||'left'; cx.lineWidth=2.6; cx.lineJoin='round'; cx.strokeStyle=oc||'#1c0a12';
+  cx.strokeText(s,x,y); cx.fillStyle=c; cx.fillText(s,x,y); cx.textAlign='left';
+}
+function icon(c,k,x,y,s){
+  var m=ICON[k], r, i, ch;
+  for(r=0;r<11;r++) for(i=0;i<11;i++){ ch=m[r].charAt(i); if(ch==='.'||!ch) continue;
+    c.fillStyle=ch==='#'?ACTS[k].col:COLS[ch]; c.fillRect(x+i*s,y+r*s,s,s); }
+}
+function box(x,y,w,h,bg,bd){ rect(x,y,w,h,bd); rect(x+1.3,y+1.3,w-2.6,h-2.6,bg); }
+
+/* 人（足もと x,y・倍率 s）。o:{col,hair,cap,gl,band,back,bow,eye,arms,sash} */
+function person(x,y,s,o){
+  function R(a,b,w,h,c){ rect(x+a*s,y+b*s,w*s,h*s,c); }
+  var b=(o.bow||0)*5, hx=(o.bowDir||0)*(o.bow||0)*4, ol='#24101a', sk='#f4cfa4';
+  R(-5,-8,10,8,ol); R(hx-5,-17+b,10,10,ol);
+  if(o.walk!==undefined){ var f=Math.floor(o.walk)%2; R(-4,-1-f,3,2,'#24101a'); R(1,-2+f,3,2,'#24101a'); }
+  R(-4,-7,8,6,o.col);
+  if(!o.back){ R(-1,-7,2,4,'#ffffff'); if(o.tie) R(-0.5,-6,1,3,o.tie); }
+  if(o.sash){ R(-4,-6,8,2,o.sash); }
+  if(o.arms){ R(-7,-13,2,6,o.col); R(5,-13,2,6,o.col); R(-7,-15,2,2,sk); R(5,-15,2,2,sk); }
+  R(hx-4,-15+b,8,7,sk);
+  if(o.back){ R(hx-4,-16+b,8,6,o.cap||o.hair); }
+  else{
+    R(hx-4,-16+b,8,3,o.cap||o.hair); R(hx-4,-14+b,1,3,o.cap||o.hair); R(hx+3,-14+b,1,3,o.cap||o.hair);
+    var e=o.eye||'dot', ex=o.look||0;
+    if(e==='dot'){ R(hx-2+ex,-12+b,1,2,ol); R(hx+1+ex,-12+b,1,2,ol); }
+    else if(e==='smile'){ R(hx-3,-12+b,2,1,ol); R(hx+1,-12+b,2,1,ol); R(hx-1,-10+b,2,1,'#c84a4a'); }
+    else { R(hx-3,-11+b,2,1,ol); R(hx+1,-11+b,2,1,ol); }
+    if(o.gl){ R(hx-3,-13+b,3,0.6,'#445'); R(hx+0.4,-13+b,3,0.6,'#445'); }
+  }
+  if(o.band){ R(hx-4,-14.4+b,8,1.5,o.band); R(hx+4,-14+b,2,1,o.band); R(hx+5,-13+b,1,4,o.band); }   // ネクタイ はちまき
+}
+function sponge(x,y,s,t){
+  function R(a,b,w,h,c){ rect(x+a*s,y+b*s,w*s,h*s,c); }
+  var j=Math.floor((t||0)*3)%2;
+  R(-7,-17-j,14,17,'#24101a'); R(-6,-16-j,12,15,'#e8c430');
+  R(-5,-8-j,2,2,'#c09820'); R(3,-6-j,2,2,'#c09820'); R(0,-4-j,2,2,'#c09820'); R(4,-15-j,2,2,'#c09820'); R(-5,-15-j,1,1,'#c09820');
+  R(-3,-13-j,2,2,'#111'); R(1,-13-j,2,2,'#111'); R(-2,-10-j,4,1,'#111');
+  R(-6,-7-j,12,2,'#c8283a');                                     // 幹事の たすき
+}
+/* ---------- 部屋（1回だけ 描いて 使い回す） ---------- */
+var ROOM=null;
+function makeRoom(){
+  var c=document.createElement('canvas'), g=c.getContext('2d'), x, y, i, old=cx;
+  c.width=W*SC; c.height=H*SC; g.setTransform(SC,0,0,SC,0,0); cx=g;
+  /* 畳 */
+  rect(0,0,W,H,'#b8b06a');
+  for(y=50;y<H;y+=1) rect(0,y,W,0.34,(y%2)?'#aea660':'#c2ba76');
+  for(y=0;y<4;y++) for(x=0;x<5;x++){
+    var px=x*80-((y%2)*40), py=50+y*43;
+    rect(px,py,80,2,'#4a5a34'); rect(px,py,1.6,43,'#4a5a34');
+  }
+  /* 奥の 壁・ふすま */
+  rect(0,14,W,38,'#e8d8b8'); rect(0,50,W,2,'#6a4426'); rect(0,14,W,3,'#6a4426');
+  for(i=0;i<3;i++){ rect(2+i*26,18,24,32,'#f4ead0'); rect(2+i*26,18,24,1,'#8a6a44'); rect(25+i*26,18,1,32,'#8a6a44'); rect(21+i*26,33,2,4,'#6a4426'); }
+  for(i=0;i<3;i++){ rect(242+i*26,18,24,32,'#f4ead0'); rect(242+i*26,18,24,1,'#8a6a44'); rect(241+i*26,18,1,32,'#8a6a44'); }
+  /* 舞台：金びょうぶ＋幕＋台 */
+  rect(100,14,120,38,'#5a1a24');
+  for(i=0;i<6;i++){ rect(108+i*17.4,22,17,18,(i%2)?'#e8c050':'#d8ac3a'); }
+  for(i=0;i<20;i++){ rect(109+hash(i,2)*100,23+hash(i,5)*15,2,1,'#fff0a0'); }
+  for(i=0;i<12;i++){ rect(100+i*10,14,10,(i%2)?6:4.5,(i%2)?'#c8283a':'#f4f0e8'); }
+  rect(100,14,7,38,'#c8283a'); rect(213,14,7,38,'#c8283a'); rect(102,18,1,34,'#8a1a28'); rect(215,18,1,34,'#8a1a28');
+  rect(107,40,106,8,'#b8783a'); rect(107,40,106,1,'#d89a54'); rect(107,48,106,5,'#7a4a24');
+  rect(133,21.5,54,12.5,'#fff8ea'); rect(133,21.5,54,0.7,'#c8283a'); rect(133,33.3,54,0.7,'#c8283a');
+  txt('忘 年 会',160,31.4,'#c8283a',10,'center');
+  /* 上座の 札・約束の 友だちの 札 */
+  rect(0,222,W,2,'#6a4426');
+  cx=old; ROOM=c;
+}
+function table(t){
+  var x=t.x, y=t.y, i;
+  rect(x-52,y+8,104,3,'rgba(0,0,0,.25)');
+  rect(x-52,y-8,104,16,'#5a2f1c'); rect(x-51,y-7,102,13,'#94542e'); rect(x-51,y-7,102,1,'#b8743e');
+  for(i=-1;i<=1;i++){
+    var px=x+i*36;
+    rect(px-13,y-5,7,5,'#f4f4f0'); rect(px-12,y-4,5,3,i?'#e87a5a':'#f0b0a0');
+    rect(px+8,y-5,3,5,'#ffc83a'); rect(px+8,y-6,3,1,'#fff');
+    rect(px-3,y+1,6,4,'#2a1a1a'); rect(px-2,y+1.6,4,2,i?'#7ab04a':'#ffd86a');
+    rect(px+13,y+1,5,4,'#e8eef4'); rect(px+14,y+2,3,2,'#c85a3a');
+  }
+  rect(x-19,y-4,10,7,'#3a3a44'); rect(x-18,y-3,8,5,'#c8783a'); rect(x-16,y-2,2,2,'#f4f0e0'); rect(x-13,y-1,2,2,'#5a9a3a');
+}
+function guestDraw(g){
+  var up=g.joy>0?Math.abs(Math.sin(G.clock*12))*2:0, lift=(g.lift||0)*16, slp=G.sleepT>0&&G.state==='play';
+  var o={col:g.col,hair:g.hair,cap:g.cap,gl:g.gl,back:g.side>0,tie:g.role==='cust'?'#c83a3a':null};
+  o.eye=slp?'close':(g.joy>0||G.state==='jime')?'smile':'dot';
+  if(g.req&&g.req.k===GENSAN){ o.bow=0.35; o.bowDir=Math.sin(G.clock*5+g.bob)>0?1:-1; }
+  if(G.jr) o.arms=G.jr.t>0.1&&G.jr.t<1.2;
+  rect(g.x-7,g.fy-2,14,3,lift>1?'rgba(0,0,0,.35)':'#7a3a6a');
+  if(lift>1) rect(g.x-7,g.fy-2-lift,14,3,'#7a3a6a');
+  person(g.x,g.fy-1-up-lift,1,o);
+  if(slp) txtO('z',g.x+5,g.fy-16-((G.clock*8+g.bob*3)%6),'#cfe0ff',8);
+  if(g.joy>0){ var h=(2.5-g.joy)*4; txtO('♪',g.x+6,g.fy-17-h,'#ffb0d0',8); }
+}
+function bubble(g){
+  var r=g.req; if(!r||r.hold) return;
+  var fr=isFresh(r.k), same=G.recent.length&&G.recent[G.recent.length-1]===r.k, pop=Math.min(1,r.t*6);
+  var x=g.x-10, y=g.side<0?g.fy-38:g.fy-37, lf=r.life/r.max;
+  if(lf<0.3&&Math.floor(G.clock*8)%2) x+=1;
+  y+=(1-pop)*8;
+  if(same) cx.globalAlpha=0.65;
+  if(!G.act&&Math.abs(G.p.x-g.x)<15&&G.p.y>y&&G.p.y-17<y+18) cx.globalAlpha=0.5;      // 自分が 隠れない ように
+  rect(x-1,y-1,22,20,'#24101a'); rect(x,y,20,18,fr?'#ffd72e':'#ffffff'); rect(x+1.6,y+1.6,16.8,12.4,'#3a2030');
+  rect(g.x-2,y+18,4,2,'#24101a');
+  icon(cx,r.k,x+4.5,y+2.3,1);
+  if(r.k===GENSAN){ rect(x+1.6,y+14.6,16.8,2.4,'#5a5a6a'); rect(x+1.6,y+14.6,16.8*Math.min(1,r.prog),2.4,'#3ae0ff'); }
+  else { rect(x+1.6,y+14.6,16.8,2.4,'#8a7a6a'); rect(x+1.6,y+14.6,16.8*lf,2.4,lf<0.3?'#ff3a3a':'#3ac86a'); }
+  cx.globalAlpha=1;
+  if(r.k===GENSAN){
+    if(r.near){ ear(g); }
+    else if(Math.floor(G.clock*2+g.bob)%3) txtO('ひそひそ',clamp(g.x,24,W-24),y-3,'#a8dce8',7.5,'center');
+  }
+}
+function ear(g){   // 聞き耳ゲージ
+  var x=clamp(g.x,60,W-60), y=Math.max(30,(g.side<0?g.fy-38:g.fy-37)-12);
+  box(x-56,y-9,112,12,'#12303a','#3ae0ff');
+  txt('「'+g.req.talk+'」',x,y,"#e0f8ff",8.5,"center",108);
+}
+function drawRoomScene(){
+  cx.drawImage(ROOM,0,0,W,H);
+  var p=G.p, me=PEOPLE[WHO], a=G.act, i, onStage=a&&!a.g, L=[];
+  /* 左上：約束の 友だち 3人 */
+  var fx=0; for(i=0;i<4;i++) if(i!==WHO){ person(15+fx*23,44-(G.joyAll?1:0),1,{col:PEOPLE[i].col,hair:PEOPLE[i].hair,tie:'#445',eye:G.sleepT>0?'close':Math.sin(G.clock*1.3+i*2)>0.2?'smile':'dot',arms:!!(G.jr&&G.jr.t<1.2)}); fx++; }
+  rect(2,42,72,9,'#5a2f1c'); rect(3,43,70,6,'#94542e'); rect(12,44,4,4,'#ffc83a'); rect(34,44,6,3,'#f4f4f0'); rect(56,44,4,4,'#8aba4a');
+  /* 右上：社長と 工場長 */
+  var glow=!!G.carry;
+  person(264,43,1,{col:'#3a3a4a',hair:'#c8c8d0',tie:'#c8a03a',eye:G.sleepT>0?'close':'smile'});
+  person(292,43,1,{col:'#3f7a9a',hair:'#3a3a3a',cap:'#2a5a7a',eye:glow?'dot':'smile'});
+  rect(250,42,66,9,'#5a2f1c'); rect(251,43,64,6,'#94542e'); rect(262,44,4,4,'#ffc83a'); rect(276,44,6,3,'#f4f4f0'); rect(292,44,4,4,'#8aba4a');
+  if(glow){ var b=Math.floor(G.clock*5)%2; rect(246,53,74,2,b?'#ffe14a':'#ff9a3a'); }
+  txtO('社長',264,24.5,'#ffffff',7.5,'center'); txtO('工場長',292,24.5,glow?'#ffe14a':'#ffffff',7.5,'center');
+  /* 舞台の 上 */
+  sponge(120,48,1,G.clock);
+  if(onStage) person(160,48,1.1,{col:me.col,hair:me.hair,tie:'#c83a3a',band:'#c83a3a',eye:'dot'});
+  rect(168,36,1.4,12,'#555'); rect(167,34,3.4,3.4,'#222');
+  if(G.call){
+    var ca=ACTS[G.call.k], bl=Math.floor(G.clock*5)%2;
+    cx.globalAlpha=0.35+0.2*bl; rect(116,55,88,14,ca.col); cx.globalAlpha=1;
+    rect(116,69,88*G.call.life/G.call.max,2,ca.col);
+    box(137,52,46,19,'#3a2030',isFresh(G.call.k)?'#ffd72e':'#ffffff'); icon(cx,G.call.k,140,56,1);
+    txt(ca.nm,154,65,'#fff',10,'left',26);
+  }
+  /* 奥から 手前へ */
+  TBL.forEach(function(t){ L.push({y:t.y+8,f:function(){ table(t); }}); });
+  G.guests.forEach(function(g){ L.push({y:g.fy+(g.side<0?0:0.1),f:function(){ guestDraw(g); }}); });
+  L.push({y:G.h.y,f:function(){ var h=G.h; person(h.x,h.y,1,{col:'#c86a8a',hair:'#3a2a2a',cap:'#f4f0f4',walk:h.w}); rect(h.x-8,h.y-11,16,2,'#5a2f1c'); rect(h.x-6,h.y-14,5,3,'#f4f4f0'); rect(h.x+1,h.y-14,5,3,'#e87a5a'); }});
+  if(!onStage) L.push({y:p.y,f:function(){
+    var o={col:me.col,hair:me.hair,tie:'#c83a3a',band:'#c83a3a',back:p.f==='U'&&!a,walk:p.w,look:p.f==='L'?-1:p.f==='R'?1:0,eye:p.stun>0?'close':'dot'};
+    rect(p.x-6,p.y-1,12,3,'rgba(0,0,0,.3)');
+    if(p.dash){ rect(p.x-10-(G.clock*60)%6,p.y-3,4,1.4,'#fff'); rect(p.x+6+(G.clock*70)%6,p.y-6,4,1.4,'#fff'); }
+    person(p.x+(p.stun>0?Math.sin(G.clock*40)*1.5:0),p.y,1,o);
+  }});
+  L.sort(function(u,v){ return u.y-v.y; });
+  for(i=0;i<L.length;i++) L[i].f();
+  for(i=0;i<G.guests.length;i++) bubble(G.guests[i]);
+  if(G.state!=='play') return;
+  /* 自分の 目印・小走りの 息・運んでいる 困りごと */
+  if(!a){
+    var ty=p.y-21-Math.abs(Math.sin(G.clock*5))*2;
+    if(!G.carry){ cx.fillStyle='#24101a'; tri(p.x,ty+5,6); cx.fillStyle=me.col; tri(p.x,ty+3.6,4); }
+    if(p.sta<0.99){ rect(p.x-8,p.y+3,16,3,'#24101a'); rect(p.x-7,p.y+3.8,14*p.sta,1.4,p.tired?'#ff5a5a':'#7ad0ff'); }
+    var t=target();
+    if(t){
+      var s='Ａ '+(t.t==='vip'?'届ける':ACTS[t.k].nm), tx=clamp(p.x,36,W-36), yy=p.y>196?p.y-40:p.y+6;
+      if(p.y>196&&t.t==='guest') yy=p.y+3>211?211:p.y+3;
+      box(tx-33,yy,66,12.5,'#5a1220','#ffe14a'); txt(s,tx,yy+9.4,'#ffffff',9,'center',60);
+    }
+  }
+  if(G.carry){
+    var c=G.carry, cxp=clamp(p.x,14,W-14), cy=p.y-35;
+    rect(cxp-9,cy,18,15,'#24101a'); rect(cxp-8,cy+1,16,13,'#ffffff'); rect(cxp-7,cy+2,14,9,'#3a2030');
+    icon(cx,TSUGE,cxp-4.4,cy+2,0.8);
+    rect(cxp-7,cy+11.6,14*c.t/c.max,1.8,c.t<4?'#ff3a3a':'#3ac86a');
+    /* 工場長への 矢印 */
+    if(!inVip()){ var an=Math.atan2(VIP.y-(p.y-10),VIP.x-p.x), ar=17+Math.sin(G.clock*8)*2;
+      cx.save(); cx.translate(p.x+Math.cos(an)*ar,p.y-8+Math.sin(an)*ar); cx.rotate(an+Math.PI/2);
+      cx.fillStyle='#24101a'; tri2(7); cx.fillStyle='#ffe14a'; tri2(5); cx.restore(); }
+  }
+}
+function tri(x,y,r){ cx.beginPath(); cx.moveTo(x-r,y-r); cx.lineTo(x+r,y-r); cx.lineTo(x,y); cx.closePath(); cx.fill(); }
+function tri2(r){ cx.beginPath(); cx.moveTo(0,-r); cx.lineTo(r,r*0.8); cx.lineTo(-r,r*0.8); cx.closePath(); cx.fill(); }
+
+/* ---------- 芸の 窓 ---------- */
+var PW=236, PH=96;
+function panelY(){ var a=G.act; return (a&&!a.g)||G.p.y<128?124:18; }
+function drawPanel(){
+  var a=G.act, x=(W-PW)/2, y=panelY(), A=ACTS[a.k], i, me=PEOPLE[WHO], run=a.ph==='run';
+  box(x-2,y-2,PW+4,PH+4,'#24101a','#24101a'); box(x,y,PW,PH,'#fff4dc',A.col);
+  rect(x+1.3,y+1.3,PW-2.6,15,A.col); rect(x+1.3,y+1.3,16,15,'#3a2030'); icon(cx,a.k,x+4,y+3,1);
+  txt(A.nm,x+22,y+12.6,'#24101a',10.5);
+  var cxx=x+PW/2, gy=y+PH-7, gl=a.g?{col:a.g.col,hair:a.g.hair,cap:a.g.cap,gl:a.g.gl,tie:a.g.role==='cust'?'#c83a3a':null}:null;
+  var mine={col:me.col,hair:me.hair,tie:'#c83a3a',band:'#c83a3a'};
+  var guide='';
+  if(a.k===MEISHI){
+    guide='重なったら Ａ';
+    var u=clamp(a.t/a.T,0,1.6), off=(1-a.t/a.T)*62;
+    mine.bow=gl.bow=clamp(u,0,1); mine.bowDir=1; gl.bowDir=-1;
+    if(!run&&a.q>0.25) gl.eye=mine.eye='smile';
+    person(x+32,gy-2,2.6,mine); person(x+PW-32,gy-2,2.6,gl);
+    rect(cxx-64,y+50,128,2,'#d8c8a8'); box(cxx-15,y+35,30,32,'#ffe9a0','#c8283a');
+    card(cxx-off,y+42,'#ffffff',me.col); card(cxx+off,y+49,'#f0f8ff',gl.col);
+  }else if(a.k===OSHAKU){
+    guide=K.A&&run?'線で はなす！':'Ａ 押しっぱなし';
+    var gx=cxx-20, gh=58, gb=y+PH-10, lv=Math.min(1,a.lev)*gh;
+    rect(gx-3,gb-gh-3,46,gh+6,'#8a9ab0'); rect(gx-1,gb-gh-3,42,gh+4,'#eaf4fa');
+    rect(gx,gb-lv,40,lv,a.d.col); if(a.d.foam&&a.lev>0.05) rect(gx,gb-lv-3,40,Math.min(4,lv),'#ffffff');
+    if(a.lev>1){ rect(gx-8,gb-gh,5,gh,a.d.col); rect(gx+43,gb-gh,5,gh,a.d.col); }
+    rect(gx-9,gb-a.line*gh-0.8,58,1.8,'#e01a3a'); txt('ここ',gx+51,gb-a.line*gh+3.4,'#e01a3a',9.5);
+    if(K.A&&run&&a.t>0.25){ rect(gx+12,y+18,3,gb-lv-y-18,a.d.col); }
+    rect(gx-12,y+17,26,7,a.d.foam?'#7a4a1a':'#4a6a7a'); rect(gx+13,y+18,5,4,a.d.foam?'#7a4a1a':'#4a6a7a');
+    if(!run&&a.q>=0.5) gl.eye='smile';
+    person(x+38,gy,2.6,gl);
+    txt(a.d.nm,x+PW-6,y+30,'#24101a',9,'right',60);
+    wrap('「'+a.d.say+'」',x+PW-64,y+64,60,8,'#6a4a3a');
+  }else if(a.k===YOISHO){
+    guide='Ａ 連打！';
+    var up=(run?a.h:a.q>=0.8?1:a.q)*30, wob=run&&a.h>0.05?Math.sin(a.t*30)*1.2:0;
+    rect(x+3,y+17,PW-6,3,'#b8783a'); gl.eye=a.h>0.4?'smile':'dot'; gl.arms=a.h>0.6;
+    rect(cxx-22,gy-2-up*1.0,44,6,'#7a3a6a'); person(cxx+wob,gy-2-up,2,gl);
+    mine.arms=true; person(cxx-58,gy+2,2,mine);
+    for(i=0;i<3;i++) if(a.h>0.1) rect(cxx-12+i*12,gy+3-up+Math.random()*up*0.7,2,5,'#ff8ac8');
+    box(x+PW-32,y+23,16,66,'#e8d8b8','#24101a'); rect(x+PW-30.5,y+87.5-63*a.h,13,63*a.h,'#ff5aa8');
+    txt('天井',x+PW-24,y+33,'#24101a',7.5,'center');
+  }else if(a.k===OBEKKA){
+    guide='◀▶で えらんで Ａ';
+    person(x+24,y+60,2,(gl.eye=(!run&&a.q>0.25)?'smile':'dot',gl));
+    box(x+44,y+20,PW-50,17,'#ffffff','#24101a'); txt('「'+a.s.q+'」',x+50,y+32.2,'#24101a',10,'left',PW-62);
+    for(i=0;i<3;i++){
+      var on=a.c===i, yy=y+41+i*17.4;
+      if(!run&&a.o[i]===0) box(x+44,yy,PW-50,15.6,'#c8f4c8','#2a9a4a');
+      else box(x+44,yy,PW-50,15.6,on?'#ffe14a':'#f4e8d0',on?'#c8283a':'#b8a890');
+      txt((on?'▶ ':'　 ')+a.s.a[a.o[i]],x+49,yy+11.6,'#24101a',10.5,'left',PW-62);
+    }
+    rect(x+8,y+72,30,4,'#d8c8a8'); rect(x+8,y+72,30*clamp(1-a.t/6,0,1),4,a.t>4?'#ff3a3a':'#3ac86a'); txt('時間',x+23,y+86,'#6a4a3a',8,'center');
+  }else if(a.k===SHIKAI){
+    guide='矢印を 順番に';
+    var n=a.seq.length, w=34, sx=cxx-n*w/2;
+    for(i=0;i<n;i++){
+      var dn=i<a.i, now=i===a.i&&run, jx=(now&&a.lock>0)?Math.sin(a.t*60)*2:0;
+      box(sx+i*w+2+jx,y+(now?23:25),w-4,now?34:30,dn?'#c8f4c8':now?(a.lock>0?'#ffb0a0':'#ffe14a'):'#f4e8d0',now?'#c8283a':'#b8a890');
+      arrow(sx+i*w+w/2+jx,y+40,a.seq[i],dn?'#2a9a4a':'#24101a',now?10:8);
+    }
+    var s='';
+    for(i=0;i<a.i&&i<SHIKAI_LINE.length;i++) s+=SHIKAI_LINE[i]+' ';
+    if(!run&&a.i>=n) s='かんぱーい！';
+    txt(a.lock>0?'「か、かん……」':'「'+(s||'……')+'」',cxx,y+73,'#24101a',11,'center',PW-16);
+    rect(x+20,y+83,PW-40,5,'#d8c8a8'); rect(x+20,y+83,(PW-40)*clamp(1-a.t/5.5,0,1),5,a.t>3.8?'#ff3a3a':'#3ac86a');
+  }else if(a.k===AISATSU){
+    guide='緑で Ａ「以上！」';
+    var bx=x+12, bw=PW-24, by=y+58, pz=clamp(a.p,0,1);
+    box(x+8,y+20,PW-16,30,'#ffffff','#24101a');
+    var st=AISATSU_LINE.substr(0,Math.floor(AISATSU_LINE.length*pz)); if(st.length>19) st='…'+st.substr(st.length-18);
+    txt(run?st:(a.q>0.25?st.substr(0,10)+'…以上！':'……ぐう'),x+13,y+39,'#24101a',11,'left',PW-26);
+    rect(bx,by,bw,14,'#24101a'); rect(bx+1,by+1,(bw-2)*0.45,12,'#bfe8d0'); rect(bx+1+(bw-2)*0.45,by+1,(bw-2)*0.10,12,'#1fb85a');
+    rect(bx+1+(bw-2)*0.55,by+1,(bw-2)*0.19,12,'#f0d878'); rect(bx+1+(bw-2)*0.74,by+1,(bw-2)*0.26,12,'#8a90c0');
+    txt('短い',bx+(bw)*0.2,by+10.4,'#2a6a4a',8.5,'center'); txt('◎',bx+bw*0.5,by+10.6,'#fff',9.5,'center');
+    txt('長い',bx+bw*0.655,by+10.4,'#6a4a1a',8.5,'center'); txt('ねむい',bx+bw*0.87,by+10.4,'#fff',8.5,'center');
+    rect(bx+(bw-2)*pz-1.5,by-5,5,24,'#24101a'); rect(bx+(bw-2)*pz-0.3,by-4,2.6,22,'#ff3a3a');
+    txt(pz<0.45?'（みんな 聞いとるに）':pz<0.55?'（うん うん！）':pz<0.74?'（……まだ 続くら？）':'（zzz……）',cxx,y+89,'#6a4a3a',9,'center');
+  }
+  txt(guide,x+PW-6,y+12.4,'#24101a',9.5,'right');
+  if(!run){
+    var sc=Math.min(1,a.rt*9), col=a.q>=1?'#ffe14a':a.q>0.25?'#ffffff':'#b8c8e8';
+    txtO(a.note,cxx,y+PH/2+12,col,20*(1.5-0.5*sc),'center',PW-16);
+  }
+}
+function card(x,y,bg,c){ box(x-12,y,24,14,bg,'#24101a'); rect(x-9,y+4,9,1.5,'#556'); rect(x-9,y+7.5,12,1.2,'#99a'); rect(x+5,y+4,4,6,c); }
+function arrow(x,y,d,c,r){
+  cx.save(); cx.translate(x,y); cx.rotate({U:0,R:Math.PI/2,D:Math.PI,L:-Math.PI/2}[d]); cx.fillStyle=c;
+  cx.beginPath(); cx.moveTo(0,-r); cx.lineTo(r,0); cx.lineTo(r*0.38,0); cx.lineTo(r*0.38,r); cx.lineTo(-r*0.38,r); cx.lineTo(-r*0.38,0); cx.lineTo(-r,0); cx.closePath(); cx.fill(); cx.restore();
+}
+function wrap(s,x,y,w,sz,c){ var n=Math.max(1,Math.floor(w/sz)), i=0; while(s.length){ txt(s.substr(0,n).replace(/^ /,''),x,y+i*(sz+2),c,sz,'left',w); s=s.substr(n); i++; } }
+
+/* ---------- 上の 帯・下の 八芸 ---------- */
+function drawHUD(){
+  rect(0,0,W,14,'#24101a');
+  var t=Math.ceil(G.t), low=G.t<=15&&G.state==='play';
+  txt('のこり',4,10.6,'#ffb88a',8.5);
+  txt(String(t),33,11.6,low&&Math.floor(G.clock*4)%2?'#ff5a5a':'#ffffff',12);
+  rect(52,5,62,5,'#5a2a34'); rect(52,5,62*G.t/TUNE.time,5,low?'#ff5a5a':'#ffb03a');
+  txt(comma(G.score)+'点',184,11.6,'#ffe14a',12,'right');
+  var m=mult(), cb=G.combo>=2;
+  txt(cb?G.combo+'コンボ':'コンボ',262,10.9,cb?'#7affc0':'#7a5a60',9,'right');
+  txt('×'+m.toFixed(1),W-5,11.6,cb?'#7affc0':'#7a5a60',12,'right');
+  rect(0,224,W,16,'#24101a');
+  for(var i=0;i<8;i++){
+    var x=i*40, s=G.stat[i];
+    rect(x+1,225,38,14,s.n?'#5a2434':'#34161f'); if(s.n) rect(x+1,237.6,38,1.4,ACTS[i].col);
+    if(!s.n) cx.globalAlpha=0.38; icon(cx,i,x+5,226.4,1); cx.globalAlpha=1;
+    txt(s.n?'×'+s.n:'まだ',x+36.5,235.6,s.n?'#ffffff':'#9a747c',s.n?10:8,'right');
+  }
+}
+function drawHint(){
+  var h=G.hint, A=ACTS[h.k], y=64;
+  cx.globalAlpha=0.5; rect(0,14,W,210,'#1c0a12'); cx.globalAlpha=1;
+  box(40,y,240,92,'#24101a',A.col);
+  icon(cx,h.k,52,y+9,2); txt(A.nm,82,y+25,A.col,17);
+  txt('はじめて',270,y+22,'#ffb88a',9,'right');
+  txt(A.hint[0],160,y+50,'#ffffff',12.5,'center',224); txt(A.hint[1],160,y+68,'#ffe14a',12.5,'center',224);
+  if(h.t>0.45&&Math.floor(h.t*4)%2) txt('Ａで 始める（時計は 止まっとるに）',160,y+85,'#c8a898',8.5,'center',224);
+}
+function drawJime(){
+  cx.globalAlpha=0.45; rect(0,14,W,210,'#1c0a12'); cx.globalAlpha=1;
+  var x=160, y=126, e=G.jT-G.st, r=22+Math.max(0,e)*34, ok=Math.abs(e)<J.jime[1];
+  txtO('中 締 め',160,44,'#ffe14a',20,'center');
+  if(!G.jr){
+    txtO(G.st<G.jT-1?'お手を 拝借……':'いよーーーっ！',160,72,'#ffffff',16,'center');
+    cx.lineWidth=5; cx.strokeStyle='#24101a'; cx.beginPath(); cx.arc(x,y,22,0,7); cx.stroke();
+    cx.lineWidth=3; cx.strokeStyle='#ffffff'; cx.beginPath(); cx.arc(x,y,22,0,7); cx.stroke();
+    if(r<100){ cx.strokeStyle=ok?'#7affc0':'#ff7a6a'; cx.beginPath(); cx.arc(x,y,r,0,7); cx.stroke(); }
+    hand(x-12,y,-1); hand(x+12,y,1);
+    txtO('輪が 重なったら Ａ！',160,180,'#ffe14a',12,'center');
+  }else{
+    hand(x-5,y,-1); hand(x+5,y,1);
+    var k=Math.min(1,G.jr.t*4), i;
+    for(i=0;i<12;i++){ var a=i*Math.PI/6; rect(x+Math.cos(a)*(18+k*26)-1.5,y+Math.sin(a)*(18+k*26)-1.5,3,3,i%2?'#ffe14a':'#ff7a6a'); }
+    if(G.jr.p) txtO('パンッ！',160,78,'#ffffff',22,'center');
+    txtO(G.jr.s,160,184,'#ffe14a',14,'center',280); if(G.jr.p) txtO('+'+G.jr.p,160,204,'#ffffff',14,'center');
+  }
+}
+function hand(x,y,d){ rect(x-5,y-10,10,16,'#24101a'); rect(x-4,y-9,8,14,'#f4cfa4'); rect(x-4,y-5,8,0.8,'#d8a878'); rect(x-5*d-1.5,y-3,3,6,'#f4cfa4'); rect(x-4,y+5,8,5,PEOPLE[WHO].col); }
+function render(){
+  cx.setTransform(SC,0,0,SC,0,0);
+  if(!ROOM) makeRoom();
+  drawRoomScene();
+  var i, f;
+  if(G.act) drawPanel();
+  for(i=0;i<G.fl.length;i++){ f=G.fl[i]; cx.globalAlpha=f.t>0.9?Math.max(0,1-(f.t-0.9)/0.4):1; txtO(f.s,f.x,f.y-f.t*12,f.c,f.b?13:11,'center'); cx.globalAlpha=1; }
+  drawHUD();
+  if(G.state==='ready'){ txtO('忘年会、はじまるに！',160,104,'#ffe14a',20,'center',290); txtO(PEOPLE[WHO].call+'の 90秒',160,128,PEOPLE[WHO].col,15,'center'); }
+  if(G.hint) drawHint();
+  if(G.state==='jime'||G.state==='done') drawJime();
+  if(G.big){ var b=Math.min(1,G.big.t*5); rect(0,96,W,32,'rgba(200,40,58,.92)'); rect(0,96,W,1.5,'#ffe14a'); rect(0,126.5,W,1.5,'#ffe14a'); txtO(G.big.s,160,119,'#ffe14a',19*(1.4-0.4*b),'center',300); }
+}
+
+/* =========================================================================
+   画面（題名・人えらび・結果＝反省会）
+   ========================================================================= */
+function veil(html,ft,onA,onDirF){ el('vin').innerHTML=html; el('vft').innerHTML=ft; el('vin').scrollTop=0; el('veil').classList.remove('hide');
+  VEIL_ON=true; VEIL_A=onA; VEIL_DIR=onDirF||null; VEIL_AT=Date.now(); }
+function hideVeil(){ el('veil').classList.add('hide'); VEIL_ON=false; VEIL_A=null; VEIL_DIR=null; }
+function scrollVeil(d){ if(d==='U'||d==='D') el('vin').scrollTop+=d==='D'?70:-70; }
+function eachSel(q,f){ var a=document.querySelectorAll(q), i; for(i=0;i<a.length;i++) f(a[i],i); }
+function paintIcons(){
+  eachSel('#vin canvas[data-i]',function(c){ c.width=c.height=11; icon(c.getContext('2d'),+c.getAttribute('data-i'),0,0,1); });
+  eachSel('#vin canvas[data-p]',function(c){
+    var i=+c.getAttribute('data-p'), old=cx; c.width=c.height=80; cx=c.getContext('2d');
+    person(38,78,4.2,{col:PEOPLE[i].col,hair:PEOPLE[i].hair,tie:'#c83a3a',band:'#c83a3a',eye:'smile'}); cx=old; });
+}
+function title(){
+  var h='', i;
+  h+='<h2>木曜日の 忘年会</h2><p class="sub">木曜の野望 ─ OHMAMA SOFT</p>';
+  h+='<p style="text-align:center;margin-top:2px">制限時間 90秒。<b style="color:#ffe14a">宴会の八芸</b>を いくつ こなせるか！</p>';
+  h+='<p class="hd">── だれで 遊ぶ？（◀▶）──</p><div class="who">';
+  for(i=0;i<4;i++) h+='<div class="p" data-w="'+i+'"><canvas data-p="'+i+'"></canvas>'+PEOPLE[i].nm+'<small>'+(BEST[i]?comma(BEST[i])+'点':'記録 なし')+'</small></div>';
+  h+='</div><p class="hd">── 遊び方 ──</p>';
+  h+='<p class="note" style="margin:0 0 4px"><b>十字キー</b>で 歩いて、ふきだしの 人の そばで <b>Ａ</b>。<b>Ｂ</b>を 押しながらで 小走り。</p><div class="acts">';
+  for(i=0;i<8;i++) h+='<canvas data-i="'+i+'"></canvas><span><b style="color:'+ACTS[i].col+'">'+ACTS[i].nm+'</b>　'+ACTS[i].how+'</span>';
+  h+='</div><p class="note">◆ <b style="color:#ffe14a">ちがう芸を つづける</b>と コンボで 得点アップ（金色の ふきだしが 目印）<br>'
+    +'◆ 八芸 ぜんぶで +'+TUNE.allBonus+'点。失敗しても コンボが 半分に なるだけだに<br>'
+    +'◆ 電話を 回して、4人で 点数を 競ってくりょう<br>'
+    +'<span style="color:#b89888">キーボード：矢印　Ｚ・スペース＝Ａ　Ｘ・シフト＝Ｂ</span></p>';
+  if(BEST.some(function(b){return b>0;})) h+='<button class="clr" id="clr">4人の 記録を 消す</button>';
+  veil(h,'<button class="big" id="st">は じ め る</button>',startGame,function(d){
+    if(d==='L'||d==='R') setWho((WHO+(d==='R'?1:3))%4); else scrollVeil(d); });
+  VEIL_AT=0;
+  paintIcons(); setWho(WHO,true);
+  el('st').onclick=startGame;
+  eachSel('#vin .p',function(n,i2){ n.onclick=function(){ initAudio(); setWho(i2); }; });
+  var c=el('clr'), sure=false;
+  if(c) c.onclick=function(){ if(!sure){ sure=true; c.textContent='ほんとに 消す？（もう一度 押す）'; return; } BEST=[0,0,0,0]; saveBest(); title(); };
+}
+function setWho(w,quiet){ WHO=w; if(!quiet) sfx('sel'); eachSel('#vin .p',function(n,i){ n.classList.toggle('on',i===WHO); }); }
+
+/* ---------- 称号 ---------- */
+var RANKS=[[7500,'宴会の 神様'],[6000,'伝説の 幹事長'],[4500,'宴会部長'],[3000,'二次会の エース'],[1800,'座布団の 運び手'],[800,'乾杯の 練習生'],[0,'おしぼり 見習い']];
+var NICK=['名刺 在庫切れの','おしぼり 片手の','座布団 浮かせる','ほめ言葉の 仕入れ王','マイクを はなさん','「最後に」が 口ぐせの','耳だけ 大きい','現場の 味方'];
+function rankName(s){ for(var i=0;i<RANKS.length;i++) if(s>=RANKS[i][0]) return RANKS[i][1]; return RANKS[RANKS.length-1][1]; }
+function nickOf(){
+  var b=-1, v=0, i; for(i=0;i<8;i++) if(G.stat[i].n>0&&G.stat[i].pts>v){ v=G.stat[i].pts; b=i; }
+  if(G.all&&G.stat.every(function(s){return s.n>=2;})) return '八芸 ふた回りの';
+  return b<0?'料理を 食べとった':NICK[b];
+}
+function hansei(){
+  var o=[], i, s=G.stat, L=[], n=0;
+  for(i=0;i<4;i++) if(i!==WHO) o.push(i);
+  s.forEach(function(v){ n+=v.n; });
+  function ln(w,t){ L.push('<span style="color:'+PEOPLE[w].col+'">'+PEOPLE[w].nm+'</span>「'+t+'」'); }
+  var me=[['数字は 堅かったに。……宴会に 予算 組むの、俺だけか'],['気合いで 走ったじゃん！ ……明日の 足は 知らんに'],['見積もりより 動いたずら。追加の 請求は なしでいいに'],['やりきったに！ ……料理、ひと口も 食べとらんかった']][WHO];
+  ln(WHO,me[0]);
+  if(s[TSUGE].n) ln(o[0],'現場の 困りごと、'+G.fixed+'件 直ったに。これが 今夜の 一番の 成果だら');
+  else if(s[AISATSU].tr>s[AISATSU].n) ln(o[0],'挨拶で みんな 寝とったに。……うちの 朝礼も いっしょだら');
+  else ln(o[0],'来年は 現場の 困りごとも、工場長に 届けまいか');
+  if(s[GENSAN].n) ln(o[1],'減産の 話、早めに 聞けて 助かったに。月曜に 段取り 組み直すら');
+  else if(G.all) ln(o[1],'八芸 ぜんぶ！ その 段取り、月曜の 会議でも 頼むに');
+  else if(n<8) ln(o[1],'のんびり やるのも 宴会だに。うちの 忘年会も こんくらいが ええら');
+  else ln(o[1],'よう 動いたに。仕事でも それくらい……って、俺も 人のこと 言えんわ');
+  ln(o[2],G.jimePts>=120?'一本締めが そろうと、1年が きれいに 終わるじゃん':'一本締めは ずれたけど、4人の 気持ちは そろっとるに');
+  return L.join('<br>');
+}
+function finalScreen(){
+  var i, h='', s=G.stat, n=0, pts=0, old=BEST[WHO], rec=G.score>old, od;
+  G.state='done'; G.joyAll=true;
+  if(rec){ BEST[WHO]=G.score; saveBest(); }
+  bgmStart('hansei');
+  h+='<p class="sub">── 反省会（こっちが 本番）──</p>';
+  h+='<div class="rank">'+comma(G.score)+'点</div>';
+  h+='<p class="ttl">'+nickOf()+' <b style="color:#ffe14a">'+rankName(G.score)+'</b></p>';
+  h+='<p class="sub">'+PEOPLE[WHO].call+(rec?(old?'　<b style="color:#7affc0">自己ベスト 更新！（+'+comma(G.score-old)+'）</b>':'　<b style="color:#7affc0">初記録！</b>'):old===0?'':G.score===old?'　自己ベストと 同点！':'　自己ベストまで あと '+comma(old-G.score)+'点')+'</p>';
+  h+='<table><tr><th>芸</th><th class="n">できた</th><th class="n">◎</th><th class="n">点</th></tr>';
+  for(i=0;i<8;i++){ n+=s[i].n; pts+=s[i].pts;
+    h+='<tr><td><canvas data-i="'+i+'"></canvas>'+ACTS[i].nm+'</td><td class="n">'+s[i].n+'回</td><td class="n">'+s[i].hi+'</td><td class="n">'+comma(s[i].pts)+'</td></tr>'; }
+  h+='<tr><td colspan="3">八芸 達成'+(G.all?'':'（あと '+s.filter(function(v){return !v.n;}).length+'つ）')+'</td><td class="n">'+G.allPts+'</td></tr>';
+  h+='<tr><td colspan="3">困りごとが 直った（'+G.fixed+'件）</td><td class="n">'+G.fixPts+'</td></tr>';
+  h+='<tr><td colspan="3">中締め</td><td class="n">'+G.jimePts+'</td></tr>';
+  h+='<tr class="me"><td>合計</td><td class="n">'+n+'回</td><td class="n" colspan="2">'+comma(G.score)+'（最大 '+G.maxCombo+'コンボ）</td></tr></table>';
+  h+='<p class="hd">── 4人の 順位 ──</p><table>';
+  od=[0,1,2,3].sort(function(a,b){ return BEST[b]-BEST[a]||a-b; });
+  od.forEach(function(p){ var r=1; od.forEach(function(q){ if(BEST[q]>BEST[p]) r++; });
+    h+='<tr'+(p===WHO?' class="me"':'')+'><td style="width:34px">'+(BEST[p]?r+'位':'─')+'</td><td style="color:'+PEOPLE[p].col+'">'+PEOPLE[p].call+'</td><td class="n">'+(BEST[p]?comma(BEST[p])+'点':'まだ')+'</td></tr>'; });
+  h+='</table><p class="say">'+hansei()+'</p>';
+  h+='<p class="say sp">幹事 スポンジマン「'+pick(['二次会の 店、取っといたに。……会費は まだ 2人しか もらっとらんけど','みんな ええ 顔しとるね。来年も ぼくが 幹事で ええかや','忘年会で 忘れて ええのは 失敗だけ。約束は 忘れんでね'])+'」</p>';
+  G.result={score:G.score,pts:pts,n:n};
+  function ok(f){ return function(){ if(Date.now()-VEIL_AT>700) f(); }; }
+  veil(h,'<button class="big s" id="nx">つぎの 人へ</button><button class="big" id="ag">もう一回</button>',startGame,scrollVeil);
+  paintIcons();
+  el('ag').onclick=ok(startGame);
+  el('nx').onclick=ok(function(){ bgmStop(); WHO=(WHO+1)%4; G=newGame(); title(); });
+}
+
+/* =========================================================================
+   入力の 結線
+   ========================================================================= */
+function bindPad(){
+  /* ── 十字キー：親指を 置いたまま 滑らせても 効く ── */
+  var dp=el('dpad'), arms={U:dp.querySelector('.u'),D:dp.querySelector('.d'),L:dp.querySelector('.l'),R:dp.querySelector('.r')};
+  var dpId=null;
+  function dpSet(e){
+    var r=dp.getBoundingClientRect(), k, d=null, n=0;
+    var dx=(e.clientX-(r.left+r.width/2))/(r.width/2), dy=(e.clientY-(r.top+r.height/2))/(r.height/2);
+    var ax=Math.abs(dx), ay=Math.abs(dy), far=Math.max(ax,ay)>0.24;
+    K.L=K.R=K.U=K.D=0;
+    if(far){ if(ax>ay*0.45){ if(dx<0) K.L=1; else K.R=1; } if(ay>ax*0.45){ if(dy<0) K.U=1; else K.D=1; } }
+    for(k in arms){ arms[k].classList.toggle('on',!!K[k]); if(K[k]) n++; }
+    /* 「押した向き」は 一番 強い 1方向だけ（斜めを 通っても まちがえない） */
+    if(far&&(n===1||Math.max(ax,ay)>Math.min(ax,ay)*1.4)) d=ax>ay?(dx<0?'L':'R'):(dy<0?'U':'D');
+    if(d){ if(d!==DQ_LAST){ DQ_LAST=d; onDir(d); } } else if(!far) DQ_LAST=null;
+  }
+  function dpClear(){ K.L=K.R=K.U=K.D=0; dpId=null; DQ_LAST=null; for(var k in arms) arms[k].classList.remove('on'); }
+  dp.addEventListener('pointerdown',function(e){
+    e.preventDefault(); initAudio(); dpId=e.pointerId; DQ_LAST=null;
+    try{ dp.setPointerCapture(e.pointerId); }catch(x){}
+    dpSet(e);
+  });
+  dp.addEventListener('pointermove',function(e){ if(e.pointerId===dpId){ e.preventDefault(); dpSet(e); } });
+  ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){ dp.addEventListener(ev,function(e){ if(e.pointerId===dpId) dpClear(); }); });
+  /* ── Ａ・Ｂボタン（押した瞬間に 反応・押しっぱなしも 取る） ── */
+  eachSel('#ab .btn',function(b){
+    var A=b.getAttribute('data-k')==='A', id=null;
+    b.addEventListener('pointerdown',function(e){ e.preventDefault(); initAudio(); b.classList.add('on'); id=e.pointerId;
+      try{ b.setPointerCapture(e.pointerId); }catch(x){}
+      if(A) pressA(); else pressB(); });
+    function off(e){ if(e.pointerId!==id) return; id=null; b.classList.remove('on'); if(A) releaseA(); else releaseB(); }
+    ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){ b.addEventListener(ev,off); });
+  });
+  /* ── スクロール・タップ拡大の 完全防止（説明画面の スクロールだけ 許可） ── */
+  function inVeil(t){ return t && t.closest && t.closest('#vbox'); }
+  function inBody(t){ return t && t.closest && t.closest('#vin'); }
+  document.addEventListener('touchmove',function(e){ if(!inBody(e.target)||e.touches.length>1) e.preventDefault(); },{passive:false});
+  document.addEventListener('touchstart',function(e){ if(e.touches.length>1 && VEIL_ON) e.preventDefault(); },{passive:false});
+  ['#ctrl','#g','#msg'].forEach(function(sel){
+    var n=document.querySelector(sel);
+    if(n){ n.addEventListener('touchstart',function(e){ e.preventDefault(); },{passive:false});
+      n.addEventListener('touchend',function(e){ e.preventDefault(); },{passive:false}); }   // iOSの ダブルタップ拡大を 封じる
+  });
+  document.addEventListener('contextmenu',function(e){ if(!inVeil(e.target)) e.preventDefault(); });
+  var map={ArrowLeft:'L',ArrowRight:'R',ArrowUp:'U',ArrowDown:'D'};
+  function isA(c){ return c==='KeyZ'||c==='Space'||c==='Enter'||c==='NumpadEnter'; }
+  function isB(c){ return c==='KeyX'||c==='ShiftLeft'||c==='ShiftRight'; }
+  document.addEventListener('keydown',function(e){
+    var c=e.code, k;
+    if(isA(c)){ e.preventDefault(); if(!e.repeat){ initAudio(); pressA(); } return; }
+    if(isB(c)){ e.preventDefault(); if(!e.repeat) pressB(); return; }
+    k=map[c]; if(!k) return; e.preventDefault();
+    if(!e.repeat){ initAudio(); K[k]=1; DQ_LAST=k; onDir(k); } else if(VEIL_ON) scrollVeil(k);
+  });
+  document.addEventListener('keyup',function(e){ var c=e.code, k=map[c]; if(isA(c)){ releaseA(); return; } if(isB(c)){ releaseB(); return; } if(!k) return; e.preventDefault(); K[k]=0; if(DQ_LAST===k) DQ_LAST=null; });
+  window.addEventListener('blur',function(){ K.L=K.R=K.U=K.D=K.A=K.B=0; DQ_LAST=null; });
+  document.addEventListener('visibilitychange',function(){ try{ if(AC){ if(document.hidden) AC.suspend(); else AC.resume(); } }catch(e){} });
+  document.addEventListener('dblclick',function(e){ e.preventDefault(); });
+  document.addEventListener('gesturestart',function(e){ e.preventDefault(); });
+}
+
+/* =========================================================================
+   ループ（60fps固定ステップ。画面を 隠している 間は 止まる）
+   ========================================================================= */
+var lastTs=0, accT=0, STEP=1/60;
+function frame(ts){
+  if(!lastTs) lastTs=ts;
+  var dt=(ts-lastTs)/1000; lastTs=ts;
+  if(dt>0.1) dt=0.1;
+  accT+=dt;
+  while(accT>=STEP){ update(STEP); accT-=STEP; }
+  render();
+  requestAnimationFrame(frame);
+}
+
+loadBest();
+bindPad();
+G=newGame();
+title();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

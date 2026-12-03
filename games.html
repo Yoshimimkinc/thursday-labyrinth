@@ -69,7 +69,9 @@ footer b{font-family:"Press Start 2P",monospace;font-size:8px;font-weight:normal
 <script>
 (function(){
   var GAMES=[
-   {h:'promisegolf.html',t:'木曜日の約束ゴルフ',g:'スポーツ',c:'#9be36b',nw:1,ic:'golf',
+   {h:'bonenkai.html',t:'木曜日の忘年会',g:'アクション',c:'#ff8a5a',nw:1,ic:'beer',
+    b:'名刺交換・お酌・よいしょ・告げ口……90秒で「宴会の八芸」をいくつこなせるか。電話を回して、4人で点数を競うだに。'},
+   {h:'promisegolf.html',t:'木曜日の約束ゴルフ',g:'スポーツ',c:'#9be36b',ic:'golf',
     b:'4人で1打ずつ交代して3ホール。ホールの前に約束スコア（予算）を宣言して、最後は反省会だに。一発アウト無し、寄せればお先にOKじゃん。'},
    {h:'drive.html',t:'木曜日のドライブ',g:'レース',c:'#ff71ce',ic:'car',
     b:'静岡から東名で東京ビッグサイトへ、帰りはブロックKを通って静岡まで。愛車はbZ4X・LEVORG・LEXUS RXから選べるアウトラン風ドライブだに。'},
@@ -93,6 +95,7 @@ footer b{font-family:"Press Start 2P",monospace;font-size:8px;font-weight:normal
     b:'シリーズのはじまり。約束戦士4人で迷宮化した工場を抜け出して、木曜の練習会を取り戻すコマンド式ADVだら。'}
   ];
   var P={
+   beer:["................","...wwwwwww......","..wwwwwwwww.....","..wwwwwwwwwww...","..wyyyyyyyw.ww..","...ywyyywy...w..","...ywyyywy...w..","...ywyyywy...w..","...ywyyywy..ww..","...yyyyyyywww...","...yyyyyyy......","...ooooooo......","................",".rrrrrrrrrrrrrr.",".r..r..r..r..r..","................"],
    car:["................","................","................","......rrrr......",".....rrrrrr.....","....rwwwwwwr....","...rrrrrrrrrr...","..rrrrrrrrrrrr..","..rrwrrrrrrwrr..","..rrrrrrrrrrrr..","..kkkrrrrrrkkk..","..kkk......kkk..","................","yyyyyyyyyyyyyyyy","................","y.y.y.y.y.y.y.y."],
    heli:["................","....hhhhhhhhhh..","........h.......","......kkkkkk....",".....kYYYYYk....","...hhkYYccYYk...","..kYYYYYccYYYk..","..kYYYYYYYYYYk..",".kk.kYYYYYYYk...","......kkkkkk....","...hhhhhhhhhhh..","...h........h...","................","gggggggggggggggg","................","................"],
    golf:["................",".........rr.....","........rrr.....",".........rr.....",".........w......",".........w......",".........w......","...wwww..w......","..wwwwww.w......","..wwwwww.w......","...wwww..w......","................","gggggggggggggggg","gggggggggggggggg","gggggggggggggggg","gggggggggggggggg"],
@@ -142,8 +145,8 @@ footer b{font-family:"Press Start 2P",monospace;font-size:8px;font-weight:normal
       li.appendChild(a);ul.appendChild(li);
     });
   }
-  build(GAMES.slice(0,5),document.getElementById('g1'));
-  build(GAMES.slice(5),document.getElementById('g2'));
+  build(GAMES.slice(0,6),document.getElementById('g1'));
+  build(GAMES.slice(6),document.getElementById('g2'));
   var cards=[].slice.call(document.querySelectorAll('.card'));
   document.addEventListener('keydown',function(e){
     var k=e.key,d=0;
